@@ -28,7 +28,10 @@ module.exports = async function afterPack(context) {
     execPath = path.join(appBundlePath, 'Contents', 'MacOS', productFilename);
   } else {
     const executableName = context.packager.executableName || productFilename;
-    execPath = path.join(context.appOutDir, executableName);
+    // Windows' executable carries its extension (electron-builder's own NSIS target, used for local unsigned builds;
+    // releases build Windows with Forge, which applies the fuses itself).
+    const isWindows = context.electronPlatformName === 'win32';
+    execPath = path.join(context.appOutDir, isWindows ? `${executableName}.exe` : executableName);
   }
 
   if (!fs.existsSync(execPath)) {

@@ -21,7 +21,6 @@ import { useNativeModelStore } from './nativeModelStore';
 import useAudioStore, { speakerChannelInScope } from './audioStore';
 import useLogStore from './logStore';
 import { effectiveTextOnly } from '../utils/effectiveTextOnly';
-import { getSubtitleSurface } from '../components/Subtitle/surfaces';
 import { canEnterSubtitleMode } from '../components/Subtitle/subtitleEnterGate';
 import { currentRunPhase } from '../app/runPhase';
 import {ApiKeyValidationResult} from '../services/interfaces/ISettingsService';
@@ -33,6 +32,15 @@ import {
 import { reportError, reportWarning, describeCause } from '../lib/diagnostics/report';
 import { persistSetting } from '../services/persistSetting';
 import { setUsageSharing } from '../lib/usageSharing';
+import { isCloudAuthEnabled } from '../utils/environment';
+
+/**
+ * The subtitle surface, loaded on first use, as subtitleStore loads it: the surface graph (Electron's window IPC, the
+ * extension's content script) is needed only once subtitle mode is entered, and with every importer lazy the bundler
+ * can actually split it out (a static import here made subtitleStore's dynamic one ineffective).
+ */
+const subtitleSurface = async () =>
+  (await import('../components/Subtitle/surfaces/getSubtitleSurface')).getSubtitleSurface();
 import { isThemeSetting, type ThemeSetting } from '../lib/theme/theme';
 
 /** Map a native readiness reason to its user-facing message. Verbatim port of
@@ -179,7 +187,7 @@ const defaultCommonSettings: CommonSettings = {
   keepReplayAudio: false,
   autoSaveOnStop: false,
   diagnosticLogs: false,
-  shareUsageData: true,
+  shareUsageData: false,
   notesAfterSession: false,
   notesExplained: false,
   liveNotes: false,
@@ -616,7 +624,7 @@ const useSettingsStore = create<SettingsStore>()(
       // the already-shrunk subtitle bounds — same bug class as 8f9aea85.
       set({ subtitleModeActive: true, subtitleFullscreen: false });
       try {
-        await getSubtitleSurface().enter();
+        await (await subtitleSurface()).enter();
       } catch (error) {
         reportError('SettingsStore', `enterSubtitleMode failed: ${describeCause(error)}`, { cause: error });
         set({ subtitleModeActive: false });
@@ -635,7 +643,7 @@ const useSettingsStore = create<SettingsStore>()(
       // observable difference is concurrent callers, which we want.
       set({ subtitleModeActive: false, subtitleFullscreen: false });
       try {
-        await getSubtitleSurface().exit();
+        await (await subtitleSurface()).exit();
       } catch (error) {
         reportError('SettingsStore', `exitSubtitleMode failed: ${describeCause(error)}`, { cause: error });
       }
@@ -650,7 +658,7 @@ const useSettingsStore = create<SettingsStore>()(
       if (previous === flag) return;
       set({ subtitleFullscreen: flag });
       try {
-        await getSubtitleSurface().setFullscreen(flag);
+        await (await subtitleSurface()).setFullscreen(flag);
       } catch (error) {
         // Swallow (unlike enterSubtitleMode, which re-throws so the entry
         // button can toast): a fullscreen-toggle failure is non-actionable
@@ -742,7 +750,7 @@ const useSettingsStore = create<SettingsStore>()(
         useLogStore.getState().setEnabled(diagnosticLogs);
         // Before any other read can report: the analytics client is opted out when the user said so.
         const shareUsageData = await service.getSetting('settings.common.shareUsageData', defaultCommonSettings.shareUsageData);
-        setUsageSharing(shareUsageData !== false);
+        setUsageSharing(shareUsageData === true);
 
         // Load common settings
         const provider = await service.getSetting('settings.common.provider', defaultCommonSettings.provider);
@@ -808,7 +816,7 @@ const useSettingsStore = create<SettingsStore>()(
           liveNotes,
           liveNotesExplained,
           diagnosticLogs,
-          shareUsageData: shareUsageData !== false,
+          shareUsageData: shareUsageData === true,
           segmentationMode,
           sentenceSegmentationChunkSentences,
           segmentationSourcePause,
@@ -874,6 +882,8 @@ const useSettingsStore = create<SettingsStore>()(
     },
 
     setAuthOverlay: (next: AuthOverlayKind, reason?: AuthOverlayReason) => {
+      // BYOK build: without cloud auth, the sign-in, sign-up and reset overlays never open.
+      if (next !== null && !isCloudAuthEnabled()) return;
       set({authOverlay: next, authOverlayReason: next === 'sign-in' ? reason ?? null : null});
     },
 

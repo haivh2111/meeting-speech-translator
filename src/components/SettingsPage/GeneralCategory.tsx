@@ -13,6 +13,7 @@ import { useFeaturePrompts } from '../../stores/featurePromptsStore';
 import { useSetSetupWizardOpen } from '../../stores/layoutStore';
 import { useDiagnosticLogs, useSetDiagnosticLogs, useShareUsageData, useSetShareUsageData, useThemeSetting, useSetThemeSetting } from '../../stores/settingsStore';
 import { useAnalytics } from '../../lib/analytics';
+import { isAnalyticsEnabled } from '../../config/analytics';
 import type { ThemeSetting } from '../../lib/theme/theme';
 import ToggleSwitch from '../Settings/shared/ToggleSwitch';
 import { INTERFACE_LANGUAGES } from '../Settings/sections/interfaceLanguages';
@@ -84,9 +85,11 @@ export function GeneralCategory({ locked }: CategoryBodyProps) {
         <Row name={logsName} line={t('settings.diagnosticLogsTooltip', 'Record what the app does, so you can attach it to a bug report. Off by default. While on, a “Logs” button appears in the title bar, and the setting stays on after a restart.')}>
           <ToggleSwitch checked={logs} onChange={() => void setLogs(!logs)} label="" ariaLabel={logsName} />
         </Row>
-        <Row name={shareName} line={t('settings.shareUsageDataLine', 'Help us improve Sokuji: records which pages and features you use, never messages or other content.')}>
-          <ToggleSwitch checked={shareUsage} onChange={() => void setShareUsage(!shareUsage)} label="" ariaLabel={shareName} />
-        </Row>
+        {isAnalyticsEnabled() ? (
+          <Row name={shareName} line={t('settings.shareUsageDataLine', 'Help us improve Sokuji: records which pages and features you use, never messages or other content.')}>
+            <ToggleSwitch checked={shareUsage} onChange={() => void setShareUsage(!shareUsage)} label="" ariaLabel={shareName} />
+          </Row>
+        ) : null}
         {isElectron() ? (
           <Row name={t('settingsPage.general.update', 'Updates')} line={t('settingsPage.general.updateLine', 'You have {{version}}.', { version })}>
             <button type="button" className="model-row__btn" disabled={update.status === 'checking'} onClick={update.check}>

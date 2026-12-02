@@ -21,6 +21,7 @@ import { persistSetting } from '../services/persistSetting';
 import { ServiceFactory } from '../services/ServiceFactory';
 import { localModels } from './localModels';
 import { nativeModels } from './nativeModels';
+import { registerLocalNativeSettingsReader } from './localNativeSettingsReader';
 
 /** One provider's saved state. */
 export interface ProviderEntry {
@@ -493,3 +494,6 @@ export const useProviderStore = create<ProviderStore>()((set, get) => {
     forgetReadiness,
   };
 });
+
+// Local Native's model store reads its pins through this (see localNativeSettingsReader.ts).
+registerLocalNativeSettingsReader(() => useProviderStore.getState().entries.local_native?.settings);

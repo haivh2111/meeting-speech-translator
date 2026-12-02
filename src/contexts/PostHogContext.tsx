@@ -18,6 +18,9 @@ export const PostHogProvider: React.FC<{ client: PostHog | null; children: React
 // Hook to use PostHog in components.
 // PostHog can be null during async initialization, this is expected.
 // The useAnalytics hook already handles null checks properly.
-export const usePostHog = () => {
-  return useContext(PostHogContext);
+// Telemetry is disabled in this build: the hook always answers null, so every
+// tracking wrapper built on it is a no-op even if a client were provided.
+export const usePostHog = (): PostHog | null => {
+  useContext(PostHogContext);
+  return null;
 };

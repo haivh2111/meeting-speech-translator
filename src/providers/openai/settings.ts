@@ -240,7 +240,7 @@ const AUTO_SOURCE: LanguageOption = { value: AUTO };
 export const realtimeLanguages: Provider<RealtimeSettings, never, never>['languages'] = {
   sources: () => [AUTO_SOURCE, ...REALTIME_LANGUAGES],
   targets: () => REALTIME_LANGUAGES,
-  initial: () => ({ source: 'en', target: 'zh-CN' }),
+  initial: () => ({ source: 'vi', target: 'en' }),
   // The pair never reaches the wire: the instructions name it, and the transcription hint takes its base language.
   wire: identityWire(),
 };

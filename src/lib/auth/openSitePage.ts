@@ -3,7 +3,7 @@
  * Top up, Manage account and Feedback, and the panel's Top up), so each one signs the browser in the same way.
  */
 import { authClient } from '../auth-client';
-import { getApiUrl, getBackendUrl, isElectron } from '../../utils/environment';
+import { getApiUrl, getBackendUrl, isBackendConfigured, isElectron } from '../../utils/environment';
 import { reportWarning } from '../diagnostics/report';
 
 /** The website's billing page, where a top-up is paid (`/dashboard/wallet` redirects to it). */
@@ -27,6 +27,11 @@ export interface OpenSitePageDeps {
  * any other failure to get a token opens the plain page, where the site asks for a sign-in itself.
  */
 export async function openSitePage(targetPath: string, deps: OpenSitePageDeps): Promise<'opened' | 'session-expired'> {
+  // No backend configured: there is no website to open (and no relative URL to build).
+  if (!isBackendConfigured()) {
+    reportWarning('Account', 'No backend is configured (VITE_BACKEND_URL is empty); the website page was not opened.');
+    return 'opened';
+  }
   let url = `${getBackendUrl()}${targetPath}`;
 
   if (deps.signedIn) {

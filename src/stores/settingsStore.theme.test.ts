@@ -89,13 +89,14 @@ describe('the appearance setting', () => {
 });
 
 describe('the usage-sharing setting', () => {
-  it('is on by default and loads a stored off', async () => {
-    expect(useSettingsStore.getState().shareUsageData).toBe(true);
-    stored['settings.common.shareUsageData'] = false;
-    await useSettingsStore.getState().loadSettings();
+  // BYOK build: opted out by default; only a stored on turns it on.
+  it('is off by default and loads a stored on', async () => {
     expect(useSettingsStore.getState().shareUsageData).toBe(false);
+    stored['settings.common.shareUsageData'] = true;
+    await useSettingsStore.getState().loadSettings();
+    expect(useSettingsStore.getState().shareUsageData).toBe(true);
     const { usageSharingOn } = await import('../lib/usageSharing');
-    expect(usageSharingOn()).toBe(false);
+    expect(usageSharingOn()).toBe(true);
   });
 
   it('saves a change, and tells the analytics client', async () => {

@@ -72,13 +72,10 @@ describe('general', () => {
     expect(useSettingsStore.getState().diagnosticLogs).toBe(true);
   });
 
-  it('shares usage data by default, and stops when the switch is turned off', () => {
+  // BYOK build: analytics is compiled off, so there is no usage-data switch to offer.
+  it('offers no usage-data switch: this build sends no analytics', () => {
     render(<GeneralCategory locked={false} />);
-    const sw = within(row('Share usage data')).getByRole('switch');
-    expect(within(row('Share usage data')).getByText('Help us improve Sokuji: records which pages and features you use, never messages or other content.')).toBeInTheDocument();
-    expect(sw).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(sw);
-    expect(useSettingsStore.getState().shareUsageData).toBe(false);
+    expect(screen.queryByText('Share usage data')).toBeNull();
   });
 
   it('on the desktop, checks for updates and says how the check went', () => {

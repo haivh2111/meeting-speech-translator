@@ -31,7 +31,7 @@ import { useLineUpStore } from '../../stores/lineUpStore';
 import { useProviderStore } from '../../stores/providerStore';
 import { currentAuth } from '../../app/currentAuth';
 import { useAccountStore } from '../../stores/accountStore';
-import { getBackendUrl } from '../../utils/environment';
+import { getBackendUrl, isBackendConfigured } from '../../utils/environment';
 import { accountPayer } from '../session/payerChoice';
 import { ChatError, type ChatPort } from './chat';
 import { relayChat, RELAY_NOTES_MODEL } from './relayChat';
@@ -143,6 +143,8 @@ export async function notesChatFromStores(
   if (r.kind === 'missing') return null;
   const { service } = r;
   if (r.kind === 'kizuna') {
+    // No backend configured: the hosted notes cannot run, and no request is sent.
+    if (!isBackendConfigured()) return null;
     const chat = relayChat({
       baseUrl: getBackendUrl(),
       // Read at each call: a sign-in that changed since is the one used.

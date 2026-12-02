@@ -13,6 +13,7 @@ import { nativeCandidates } from '../lib/local-inference/selection/candidates.na
 import { directionKey, type DirectionResult, type ResolutionNote, type Selections } from '../lib/local-inference/selection/types';
 import { reportWarning } from '../lib/diagnostics/report';
 import useLogStore from './logStore';
+import { readLocalNativeSettings } from './localNativeSettingsReader';
 
 export type NativeModelStatus = NativeModelState | 'downloading';
 
@@ -257,14 +258,12 @@ export function deriveVariantRepos(cards: NativeModelInfo[], pins: Record<string
 /**
  * Catalog-wide pins: Local Native's own settings (#578 ruling 6), across every
  * direction the user has touched — this runs before any direction is current.
- * Reached through a dynamic import, as the old slice was: the provider store
- * loads the registry, which imports this store. No entry yet, no pins.
+ * Read through `localNativeSettingsReader`, which the provider store fills. No entry yet, no pins.
  */
 async function catalogStatusRepos(list: NativeModelInfo[]): Promise<Record<string, string>> {
   let pins: Record<string, string> = {};
   try {
-    const { useProviderStore } = await import('./providerStore');
-    const settings = useProviderStore.getState().entries.local_native?.settings as { selections?: Selections } | undefined;
+    const settings = readLocalNativeSettings() as { selections?: Selections } | undefined;
     const selections = settings?.selections ?? {};
     pins = pinsFromSelections(selections, Object.keys(selections));
   } catch { /* provider store unavailable — fall back to recommendations */ }

@@ -1,7 +1,7 @@
 // src/lib/prompts/mobileBeta.ts
 //
 // The website's mobile version file: which platforms are open for the mobile beta. Any failure counts as none open.
-import { getBackendUrl } from '../../utils/environment';
+import { getBackendUrl, isBackendConfigured } from '../../utils/environment';
 
 export type MobilePlatform = 'android' | 'ios';
 
@@ -34,6 +34,8 @@ export function openPlatforms(file: unknown): MobilePlatform[] {
 
 /** Reads the file; never rejects. */
 export async function fetchMobileBeta(send: typeof fetch = (input, init) => fetch(input, init)): Promise<MobilePlatform[]> {
+  // No backend configured: nothing to ask, and no request is sent.
+  if (!isBackendConfigured()) return [];
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), MOBILE_VERSION_TIMEOUT_MS);
   try {

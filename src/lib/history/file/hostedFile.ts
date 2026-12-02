@@ -4,7 +4,7 @@
 // be, and what an hour costs, untranslated or translated. The History page reads them before Start, so a recording the
 // service would refuse is never sent, and the price is known first. The estimate is the length at the published rate,
 // not padded (owner, 2026-11-18).
-import { getApiUrl } from '../../../utils/environment';
+import { getApiUrl, isBackendConfigured } from '../../../utils/environment';
 
 export interface HostedFileTerms {
   /** Dollars per hour of audio, untranslated and translated. */
@@ -35,6 +35,8 @@ const positive = (v: unknown): v is number => finite(v) && v > 0;
  * every recording.
  */
 async function readTerms(send: typeof fetch): Promise<HostedFileTerms | null> {
+  // No backend configured: the hosted service offers no file jobs here, and no request is sent.
+  if (!isBackendConfigured()) return null;
   const response = await send(`${getApiUrl()}/pricing`, { method: 'GET', signal: AbortSignal.timeout(TERMS_TIMEOUT_MS) });
   if (!response.ok) throw new Error(`The pricing could not be read (${response.status})`);
   const block = ((await response.json()) as { fileTranscription?: Record<keyof HostedFileTerms, unknown> } | null)?.fileTranscription;

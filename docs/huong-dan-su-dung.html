@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn Sokuji</title>
+<style>
+  :root {
+    --bg: #f7f8f7;
+    --surface: #ffffff;
+    --surface-2: #eef2f0;
+    --text: #18201d;
+    --muted: #55615c;
+    --line: #d6ddd9;
+    --accent: #007255;
+    --accent-text: #006d51;
+    --accent-soft: color-mix(in srgb, #007255 12%, transparent);
+    --warn: #8a5a00;
+    --warn-soft: color-mix(in srgb, #c98a00 14%, transparent);
+    --code-bg: #eef2f0;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111614;
+      --surface: #18201d;
+      --surface-2: #1f2925;
+      --text: #e6ece9;
+      --muted: #9fb0a8;
+      --line: #2c3833;
+      --accent: #0fbb8f;
+      --accent-text: #3fd3a9;
+      --accent-soft: color-mix(in srgb, #0fbb8f 14%, transparent);
+      --warn: #f0b440;
+      --warn-soft: color-mix(in srgb, #f0b440 12%, transparent);
+      --code-bg: #0d1210;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111614; --surface: #18201d; --surface-2: #1f2925; --text: #e6ece9; --muted: #9fb0a8;
+    --line: #2c3833; --accent: #0fbb8f; --accent-text: #3fd3a9;
+    --accent-soft: color-mix(in srgb, #0fbb8f 14%, transparent);
+    --warn: #f0b440; --warn-soft: color-mix(in srgb, #f0b440 12%, transparent); --code-bg: #0d1210;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { margin-bottom: 28px; }
+  .eyebrow { color: var(--accent-text); font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 6px 0 10px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 17px; }
+  a { color: var(--accent-text); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+  code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px; overflow-x: auto; margin: 8px 0 14px; line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  ol, ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  .ui { font-weight: 600; white-space: nowrap; }
+  .ui::before { content: "‹"; color: var(--muted); font-weight: 400; margin-right: 1px; }
+  .ui::after { content: "›"; color: var(--muted); font-weight: 400; margin-left: 1px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 12px 0; }
+  .note, .warn { border-radius: var(--radius); padding: 12px 14px; margin: 12px 0; }
+  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .note strong, .warn strong { display: block; margin-bottom: 2px; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .toc a {
+    display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); text-decoration: none; color: var(--text); font-size: 14px;
+  }
+  .toc a:hover { border-color: var(--accent); }
+
+  .table-scroll { overflow-x: auto; margin: 10px 0 16px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+  th { background: var(--surface-2); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Platform tabs: radio buttons, so they work with no script and print every panel. */
+  .tabs { margin-top: 8px; }
+  .tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+  .tablist { display: flex; gap: 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tablist label {
+    padding: 10px 16px; cursor: pointer; border: 1px solid transparent; border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0; color: var(--muted); font-weight: 600; margin-bottom: -1px;
+  }
+  .tablist label:hover { color: var(--text); }
+  .panel { display: none; padding-top: 8px; }
+  #tab-mac:checked ~ .tablist label[for="tab-mac"],
+  #tab-win:checked ~ .tablist label[for="tab-win"],
+  #tab-linux:checked ~ .tablist label[for="tab-linux"] {
+    background: var(--surface); border-color: var(--line); color: var(--accent-text);
+  }
+  #tab-mac:checked ~ #panel-mac,
+  #tab-win:checked ~ #panel-win,
+  #tab-linux:checked ~ #panel-linux { display: block; }
+  .tabs > input:focus-visible ~ .tablist label { outline: none; }
+  #tab-mac:focus-visible ~ .tablist label[for="tab-mac"],
+  #tab-win:focus-visible ~ .tablist label[for="tab-win"],
+  #tab-linux:focus-visible ~ .tablist label[for="tab-linux"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .files { display: grid; gap: 8px; margin: 10px 0 14px; }
+  .file { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .file code { font-weight: 600; }
+  .file span { color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps > li { position: relative; padding-left: 40px; margin: 14px 0; }
+  .steps > li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 25px; }
+    .tablist label { padding: 8px 12px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .toc, .tablist { display: none; }
+    .panel { display: block !important; break-before: page; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Sokuji · bản BYOK 0.53.1</div>
+  <h1>Hướng dẫn cài đặt và sử dụng Sokuji</h1>
+  <p class="lead">Sokuji dịch giọng nói trực tiếp, kể cả trong cuộc họp trên trình duyệt (Google Meet, Zoom, Teams…). Bản này dùng API key OpenAI hoặc Gemini của chính bạn: không cần tài khoản, không gửi dữ liệu sử dụng, âm thanh đi thẳng từ máy bạn tới OpenAI hoặc Google.</p>
+  <ul class="toc">
+    <li><a href="#chuan-bi">Chuẩn bị</a></li>
+    <li><a href="#cai-dat">Cài đặt</a></li>
+    <li><a href="#bat-dau">Bắt đầu sử dụng</a></li>
+    <li><a href="#cuoc-hop">Dùng trong cuộc họp</a></li>
+    <li><a href="#dich-vu">Chọn dịch vụ</a></li>
+    <li><a href="#su-co">Xử lý sự cố</a></li>
+  </ul>
+</header>
+
+<section id="chuan-bi">
+  <h2>1. Chuẩn bị</h2>
+  <ul>
+    <li><strong>Một API key</strong> (chỉ cần một trong hai):
+      <ul>
+        <li><strong>OpenAI</strong>: tạo tại <a href="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a>. Tài khoản cần được nạp tiền, vì Sokuji dùng Realtime API.</li>
+        <li><strong>Gemini</strong>: tạo tại <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>.</li>
+      </ul>
+    </li>
+    <li><strong>Tai nghe</strong>: nên dùng. Nếu bản dịch phát ra loa, micro có thể thu lại và dịch lặp. Với <strong>AirPods</strong> hoặc tai nghe Bluetooth khác, nên dùng micro của máy tính làm micro và để tai nghe chỉ làm loa: khi micro của tai nghe Bluetooth được dùng, âm thanh nó phát ra bị giảm chất lượng.</li>
+    <li><strong>Micro</strong>: micro có sẵn của máy hoặc micro rời đều được.</li>
+    <li><strong>Máy tính</strong>:
+      <ul>
+        <li>macOS trên chip Apple (M1 trở lên).</li>
+        <li>Windows 10/11 bản 64-bit.</li>
+        <li>Ubuntu 22.04 trở lên, bản 64-bit (x86_64).</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="note">
+    <strong>Về chi phí</strong>
+    OpenAI và Google tính phí theo thời lượng âm thanh bạn dùng, trừ thẳng vào tài khoản API của bạn. Dịch hai chiều trong cuộc họp tốn gấp đôi một chiều. Riêng OpenAI Live tính phí cả những lúc im lặng trong phiên.
+  </div>
+</section>
+
+<section id="cai-dat">
+  <h2>2. Cài đặt</h2>
+  <p>Chọn nền tảng của bạn:</p>
+
+  <div class="tabs">
+    <input type="radio" name="platform" id="tab-mac" checked>
+    <input type="radio" name="platform" id="tab-win">
+    <input type="radio" name="platform" id="tab-linux">
+    <div class="tablist" role="presentation">
+      <label for="tab-mac">macOS</label>
+      <label for="tab-win">Windows</label>
+      <label for="tab-linux">Ubuntu</label>
+    </div>
+
+    <!-- macOS -->
+    <div class="panel" id="panel-mac">
+      <h3>File cài đặt</h3>
+      <div class="files">
+        <div class="file"><code>Sokuji-0.53.1-arm64.pkg</code><span>Nên dùng. Cài app và micro ảo <strong>SokujiVirtualAudio</strong> (cần cho cuộc họp).</span></div>
+        <div class="file"><code>Sokuji-0.53.1-arm64-mac.zip</code><span>Chỉ có app, không có micro ảo. Đủ để thử dịch trên màn hình.</span></div>
+      </div>
+
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Nhấp đúp file <code>.pkg</code>. Vì bản này không ký bằng chứng chỉ Apple, macOS sẽ chặn: vào <span class="ui">System Settings</span> → <span class="ui">Privacy &amp; Security</span>, kéo xuống và bấm <span class="ui">Open Anyway</span>, rồi mở lại file <code>.pkg</code>.
+          <p>Hoặc cài bằng Terminal:</p>
+<pre><code>sudo installer -pkg ~/Downloads/Sokuji-0.53.1-arm64.pkg -target /</code></pre>
+        </li>
+        <li>Làm theo trình cài đặt. App được cài vào <code>/Applications</code> và micro ảo được cài kèm (sẽ hỏi mật khẩu máy).</li>
+        <li>Gỡ chặn cho app lần đầu:
+<pre><code>xattr -dr com.apple.quarantine /Applications/Sokuji.app</code></pre>
+          Hoặc trong Finder: chuột phải vào <strong>Sokuji</strong> → <span class="ui">Open</span> → <span class="ui">Open</span>.
+        </li>
+        <li>Kiểm tra micro ảo đã có:
+<pre><code>system_profiler SPAudioDataType | grep -i sokuji</code></pre>
+          Thấy <code>SokujiVirtualAudio</code> là được.
+        </li>
+        <li>Mở Sokuji. Khi macOS hỏi quyền <strong>Micro</strong>, bấm <span class="ui">Allow</span>. Khi bật <span class="ui">Bản dịch tôi nghe</span>, macOS sẽ hỏi thêm quyền <strong>Screen &amp; System Audio Recording</strong>: cho phép rồi mở lại Sokuji.</li>
+      </ol>
+      <div class="warn">
+        <strong>Nếu thấy cảnh báo "Sokuji không thể thiết lập micro/loa ảo…"</strong>
+        Trên Mac, cảnh báo này có nghĩa là driver micro ảo chưa được cài (câu chữ nhắc PulseAudio/PipeWire là viết cho Linux). Hãy cài lại bằng file <code>.pkg</code>, rồi chạy <code>sudo killall coreaudiod</code>. Nếu app hiện nút <span class="ui">Sửa</span>, bấm nút đó.
+      </div>
+    </div>
+
+    <!-- Windows -->
+    <div class="panel" id="panel-win">
+      <h3>File cài đặt</h3>
+      <div class="files">
+        <div class="file"><code>Sokuji-0.53.1-x64-portable.exe</code><span>Chạy ngay, không cần cài. Mỗi lần mở sẽ giải nén nên khởi động hơi chậm.</span></div>
+        <div class="file"><code>Sokuji-0.53.1-x64-win.zip</code><span>Giải nén vào một thư mục (ví dụ <code>C:\Sokuji</code>) rồi chạy <code>Sokuji.exe</code>. Khởi động nhanh hơn.</span></div>
+      </div>
+
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Chạy <code>Sokuji-0.53.1-x64-portable.exe</code>, hoặc <code>Sokuji.exe</code> trong thư mục đã giải nén.</li>
+        <li>Vì bản này không ký bằng chứng chỉ, Windows SmartScreen sẽ cảnh báo: bấm <span class="ui">More info</span> → <span class="ui">Run anyway</span>.</li>
+        <li>Nếu Windows chặn micro: <span class="ui">Settings</span> → <span class="ui">Privacy &amp; security</span> → <span class="ui">Microphone</span>, bật <span class="ui">Let desktop apps access your microphone</span>.</li>
+        <li><strong>Micro ảo cho cuộc họp</strong>: Windows dùng <strong>VB-CABLE</strong>, một driver miễn phí của VB-Audio. Khi Sokuji đề nghị, bấm <span class="ui">Cài đặt VB-CABLE</span>, chấp thuận lời nhắc quyền quản trị của Windows, rồi bấm <span class="ui">Install Driver</span> trong cửa sổ VB-CABLE. Cài xong nên khởi động lại máy.
+          <p>Cũng có thể tự cài từ <a href="https://vb-audio.com/Cable/">vb-audio.com/Cable</a>.</p>
+        </li>
+      </ol>
+      <div class="note">
+        <strong>Lưu ý cho bản Windows này</strong>
+        Đây là bản chạy trực tiếp (portable/zip), không có trình cài đặt, nên không tạo shortcut trong Start menu và không tự cập nhật. Muốn có shortcut, chuột phải vào <code>Sokuji.exe</code> → <span class="ui">Pin to Start</span>. Với <span class="ui">Bản dịch tôi nghe</span>, hãy chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>: bản này không thu âm riêng được từng ứng dụng. Bản này chưa được chạy thử trên máy Windows thật.
+      </div>
+    </div>
+
+    <!-- Ubuntu -->
+    <div class="panel" id="panel-linux">
+      <h3>File cài đặt</h3>
+      <div class="files">
+        <div class="file"><code>sokuji_0.53.1_amd64.deb</code><span>Nên dùng: cài như mọi gói Ubuntu, có biểu tượng trong menu ứng dụng, và tự xử lý sandbox (AppArmor) cùng Wayland.</span></div>
+        <div class="file"><code>Sokuji-0.53.1-x86_64.AppImage</code><span>Một file chạy được ngay, không cần cài.</span></div>
+      </div>
+
+      <h3>Cách 1: gói .deb</h3>
+      <ol class="steps">
+        <li>Cài gói (apt tự cài thêm các gói phụ thuộc):
+<pre><code>sudo apt install ./sokuji_0.53.1_amd64.deb</code></pre>
+        </li>
+        <li>Mở <strong>Sokuji</strong> từ menu ứng dụng, hoặc gõ <code>sokuji</code> trong Terminal.</li>
+      </ol>
+
+      <h3>Cách 2: AppImage</h3>
+      <ol class="steps">
+        <li>Cài thư viện FUSE mà AppImage cần:
+<pre><code># Ubuntu 24.04 trở lên
+sudo apt install libfuse2t64
+# Ubuntu 22.04
+sudo apt install libfuse2</code></pre>
+        </li>
+        <li>Cho phép chạy rồi mở:
+<pre><code>chmod +x Sokuji-0.53.1-x86_64.AppImage
+./Sokuji-0.53.1-x86_64.AppImage --ozone-platform=x11</code></pre>
+          <code>--ozone-platform=x11</code> giúp app chạy ổn trên Wayland (mặc định của Ubuntu); gói <code>.deb</code> đã tự thêm tham số này.
+        </li>
+      </ol>
+      <div class="warn">
+        <strong>AppImage không mở được trên Ubuntu 24.04 trở lên?</strong>
+        Ubuntu 24.04 chặn cơ chế sandbox mà app cần. Gói <code>.deb</code> tự cài quy tắc AppArmor để giải quyết việc này, nên hãy dùng <code>.deb</code>. Nếu bắt buộc dùng AppImage, thêm <code>--no-sandbox</code> vào lệnh chạy (kém an toàn hơn).
+      </div>
+
+      <h3>Micro ảo</h3>
+      <p>Trên Ubuntu, Sokuji tự tạo micro và loa ảo (<strong>Sokuji_Virtual_Mic</strong>, <strong>Sokuji_Virtual_Speaker</strong>) qua PulseAudio hoặc PipeWire, không cần cài driver. Việc này cần công cụ <code>pactl</code>:</p>
+<pre><code>sudo apt install pulseaudio-utils</code></pre>
+      <p>Gói <code>.deb</code> tự cài kèm <code>pulseaudio-utils</code>; với AppImage bạn cần tự cài.</p>
+      <h3>Lưu ý riêng cho Ubuntu</h3>
+      <ul>
+        <li><strong>Đeo tai nghe là bắt buộc.</strong> Trên Linux, trình duyệt không lọc được âm thanh đang phát trên máy ra khỏi micro, nên nếu dùng loa ngoài, bản dịch sẽ bị thu lại.</li>
+        <li><strong>Nguồn của <span class="ui">Bản dịch tôi nghe</span>:</strong> chọn riêng một ứng dụng (ví dụ trình duyệt đang họp) cần PipeWire, có sẵn từ Ubuntu 22.10. Trên Ubuntu 22.04 (dùng PulseAudio), hãy chọn <strong>Toàn bộ âm thanh hệ thống</strong>.</li>
+      </ul>
+      <div class="warn">
+        <strong>Nếu thấy cảnh báo "Sokuji không thể thiết lập micro/loa ảo…"</strong>
+        Kiểm tra dịch vụ âm thanh đang chạy (<code>pactl info</code> phải in ra thông tin máy chủ), cài <code>pulseaudio-utils</code> nếu thiếu, rồi bấm <span class="ui">Thử lại</span> trên cảnh báo.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bat-dau">
+  <h2>3. Bắt đầu sử dụng</h2>
+  <p>Các bước này giống nhau trên cả ba nền tảng.</p>
+  <ol class="steps">
+    <li><strong>Đổi giao diện sang tiếng Việt</strong> (nếu đang là tiếng Anh): <span class="ui">Settings</span> → <span class="ui">General</span> → chọn <strong>Tiếng Việt</strong>.</li>
+    <li><strong>Nhập API key</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Tài khoản và khóa</span> → ở dòng <strong>OpenAI</strong> hoặc <strong>Google Gemini</strong>, bấm <span class="ui">Thêm khóa</span> và dán key vào. App kiểm tra key ngay; key chỉ lưu trên máy bạn.</li>
+    <li><strong>Chọn dịch vụ và ngôn ngữ</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Ngôn ngữ và cách phối hợp</span>. Chọn dịch vụ (xem <a href="#dich-vu">mục 5</a>). Cặp ngôn ngữ đọc là <strong>"Tôi nói [ngôn ngữ của bạn] → họ nghe [ngôn ngữ của đối phương]"</strong>; mặc định là <strong>Tôi nói Tiếng Việt → họ nghe Tiếng Anh</strong>. Chiều ngược lại (họ nói tiếng Anh, bạn nghe tiếng Việt) được app tự suy ra. Nếu bạn nói tiếng Anh, bấm <span class="ui">Đổi ngôn ngữ</span>.</li>
+    <li><strong>Chọn micro và loa</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Âm thanh</span>. Ở phần <span class="ui">Giọng nói</span>, bật <span class="ui">Bản dịch bên kia nghe</span> để đối phương nghe bản dịch của bạn, và bật <span class="ui">Bản dịch tôi nghe</span> để bạn nghe bản dịch của họ (mặc định công tắc này tắt, khi đó bạn chỉ thấy phụ đề).</li>
+    <li><strong>Bắt đầu</strong>: quay lại màn hình chính, bấm <span class="ui">Bắt đầu</span> rồi nói. Câu gốc và bản dịch hiện dưới dạng bong bóng chat; nếu bật giọng nói, bản dịch được đọc thành tiếng.</li>
+  </ol>
+  <div class="note">
+    <strong>Mẹo</strong>
+    Nếu chỉ cần đọc chữ, hãy tắt phần đọc bản dịch trong khối <span class="ui">Giọng nói</span> để đỡ tốn phí API.
+  </div>
+</section>
+
+<section id="cuoc-hop">
+  <h2>4. Dùng trong cuộc họp trên trình duyệt</h2>
+  <p>Sokuji chạy riêng bên cạnh trình duyệt và xử lý được cả hai chiều. Hãy mở Sokuji và chọn thiết bị <strong>trước</strong> khi vào phòng họp.</p>
+
+  <h3>Chiều 1: bạn nói, người khác nghe bản dịch</h3>
+  <ol>
+    <li>Trong Sokuji, bật <span class="ui">Bản dịch bên kia nghe</span>.</li>
+    <li>Trong trang họp (Meet, Zoom, Teams…), vào phần cài đặt âm thanh và chọn <strong>micro</strong> là micro ảo của nền tảng bạn (xem bảng dưới), thay cho micro thật.</li>
+    <li>Sokuji nghe micro thật của bạn, dịch, rồi phát bản dịch vào micro ảo; người trong cuộc họp nghe bản dịch.</li>
+    <li>Muốn người khác nghe cả giọng thật của bạn (nhỏ hơn bản dịch), bật <span class="ui">Chuyển tiếp</span>.</li>
+  </ol>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Nền tảng</th><th>Chọn làm micro trong trang họp</th></tr></thead>
+    <tbody>
+      <tr><td>macOS</td><td><strong>SokujiVirtualAudio</strong></td></tr>
+      <tr><td>Windows</td><td><strong>CABLE Output (VB-Audio Virtual Cable)</strong></td></tr>
+      <tr><td>Ubuntu</td><td><strong>Sokuji_Virtual_Mic</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Nếu micro ảo chưa có trong danh sách, hãy tải lại tab họp.</p>
+
+  <h3>Chiều 2: người khác nói, bạn nghe hoặc đọc bản dịch</h3>
+  <ol>
+    <li>Bật <span class="ui">Bản dịch tôi nghe</span>. Sokuji thu âm thanh đang phát trên máy (gồm cả tab họp) và dịch cho bạn.</li>
+    <li>Trên macOS, lần đầu sẽ được hỏi quyền <strong>Screen &amp; System Audio Recording</strong>: cho phép rồi mở lại Sokuji.</li>
+  </ol>
+
+  <div class="warn">
+    <strong>Nên nhớ</strong>
+    <ul>
+      <li><strong>Đeo tai nghe</strong>, nếu không bản dịch phát ra loa sẽ bị thu lại và dịch lặp.</li>
+      <li><strong>Độ trễ</strong>: bản dịch đến chậm hơn lời gốc khoảng 1–2 giây. Nói thành câu rõ ràng, ngắt nghỉ tự nhiên.</li>
+      <li><strong>Chi phí</strong>: dịch cả hai chiều là hai phiên dịch chạy song song, tốn gấp đôi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="dich-vu">
+  <h2>5. Chọn dịch vụ</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Dịch vụ</th><th>Cần key</th><th>Đặc điểm</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gemini Live</strong></td><td>Gemini</td><td>Công nghệ AI của Google, nhận giọng nói và trả bản dịch trực tiếp. Hợp với hội thoại.</td></tr>
+      <tr><td><strong>OpenAI Realtime</strong></td><td>OpenAI</td><td>Mô hình giọng nói GPT Realtime đa dụng, tùy chỉnh được nhiều (phát hiện lượt nói, giọng đọc…). Hợp với hội thoại.</td></tr>
+      <tr><td><strong>OpenAI Translate</strong></td><td>OpenAI</td><td>Mô hình dịch chuyên dụng, tự nhận diện ngôn ngữ nguồn. Hợp khi chỉ cần dịch.</td></tr>
+      <tr><td><strong>OpenAI Live</strong></td><td>OpenAI</td><td>Phiên dịch GPT-Live-1. Tính phí theo phút phiên, kể cả khoảng lặng.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Cả bốn dịch vụ đều hỗ trợ tiếng Anh và tiếng Việt, cả hai chiều. Nếu chưa biết chọn gì, hãy thử <strong>Gemini Live</strong> hoặc <strong>OpenAI Realtime</strong> trước.</p>
+</section>
+
+<section id="su-co">
+  <h2>6. Xử lý sự cố</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>macOS báo app "bị hỏng" hoặc "không thể mở"</td>
+        <td>Chạy <code>xattr -dr com.apple.quarantine /Applications/Sokuji.app</code> rồi mở lại.</td>
+      </tr>
+      <tr>
+        <td>Cảnh báo "không thể thiết lập micro/loa ảo"</td>
+        <td><strong>macOS</strong>: cài lại bằng file <code>.pkg</code>, rồi chạy <code>sudo killall coreaudiod</code>.<br><strong>Ubuntu</strong>: <code>sudo apt install pulseaudio-utils</code>, rồi bấm <span class="ui">Thử lại</span>.<br><strong>Windows</strong>: cài VB-CABLE rồi khởi động lại máy.</td>
+      </tr>
+      <tr>
+        <td>"Phiên không khởi động được: The system audio capture did not start (Capture helper unavailable)"</td>
+        <td>Nguồn của <span class="ui">Bản dịch tôi nghe</span> đang là một ứng dụng cụ thể, nhưng thiếu công cụ thu âm.<br><strong>macOS</strong>: cài lại bằng file <code>.pkg</code> mới nhất.<br><strong>Windows</strong>, và <strong>Ubuntu 22.04</strong>: chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>.</td>
+      </tr>
+      <tr>
+        <td>Đã có phiên và phụ đề, nhưng đối phương vẫn nghe tiếng Việt, còn bạn vẫn nghe tiếng Anh</td>
+        <td>Chiều ngôn ngữ đang ngược: trong <span class="ui">Ngôn ngữ và cách phối hợp</span>, phải là <strong>Tôi nói Tiếng Việt → họ nghe Tiếng Anh</strong> (bấm <span class="ui">Đổi ngôn ngữ</span> nếu đang ngược). Để nghe bản dịch tiếng Việt bằng giọng nói, bật <span class="ui">Bản dịch tôi nghe</span>. Tiếng gốc của cuộc họp vẫn phát song song: hạ âm lượng tab họp để nghe rõ bản dịch.</td>
+      </tr>
+      <tr>
+        <td>Key bị báo không hợp lệ</td>
+        <td>Kiểm tra key còn hiệu lực và tài khoản còn tiền (OpenAI). Với Gemini, kiểm tra key đã bật Gemini API trong AI Studio.</td>
+      </tr>
+      <tr>
+        <td>Bấm <span class="ui">Bắt đầu</span> nhưng không có chữ</td>
+        <td>Kiểm tra đã chọn đúng micro trong <span class="ui">Âm thanh</span> và đã cấp quyền micro cho Sokuji trong cài đặt hệ thống.</td>
+      </tr>
+      <tr>
+        <td>Người trong cuộc họp không nghe được bản dịch</td>
+        <td>Bật <span class="ui">Bản dịch bên kia nghe</span> trong Sokuji, và trong trang họp chọn micro là micro ảo (bảng ở mục 4). Tải lại tab họp nếu không thấy micro ảo.</td>
+      </tr>
+      <tr>
+        <td>Bị dịch lặp lại hoặc vọng tiếng</td>
+        <td>Dùng tai nghe thay cho loa.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <strong>Gửi nhật ký khi cần hỗ trợ</strong>
+    Bật <span class="ui">Nhật ký chẩn đoán</span> trong <span class="ui">Cài đặt</span> → <span class="ui">Chung</span>. Nút <strong>Logs</strong> sẽ hiện trên thanh tiêu đề; sao chép nội dung trong đó để gửi đi. Nhật ký đã được che các API key.
+  </div>
+</section>
+
+<footer>
+  Sokuji bản BYOK 0.53.1, dựa trên mã nguồn mở <a href="https://github.com/kizuna-ai-lab/sokuji">kizuna-ai-lab/sokuji</a>. Bản này không có đăng nhập đám mây, không có telemetry và không tự cập nhật.
+</footer>
+
+</div>
+</body>
+</html>

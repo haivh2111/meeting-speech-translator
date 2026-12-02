@@ -10,6 +10,59 @@ Worktree directory: `.claude/worktrees/` (gitignored)
 
 Sokuji is a real-time AI-powered translation application available as both an Electron desktop app and a browser extension. It provides live speech translation through Kizuna AI (managed Soniox), free on-device inference, Google Gemini, Doubao AST 2.0, OpenAI Realtime, OpenAI Translate, OpenAI Live, Soniox, Qwen LiveTranslate and Palabra AI, with modern audio processing capabilities. Local Native, the Electron sidecar's engine, runs on the same provider structure and is offered like the others, on the desktop.
 
+## This Fork: BYOK Meeting Translator (haivh2111/meeting-speech-translator)
+
+This repository is a fork of kizuna-ai-lab/sokuji, cut down to a bring-your-own-key meeting translator for OpenAI
+and Gemini, tuned for English and Vietnamese. Work happens on `feat/byok-openai-gemini`. These rules hold for the
+fork; where the upstream text below says otherwise, this section wins.
+
+- **No backend, no cloud sign-in, no telemetry by default.**
+  - `VITE_BACKEND_URL` is empty. `isBackendConfigured()` (`src/utils/environment.ts`) accepts only an absolute
+    http(s) URL.
+  - Every backend request is guarded: either check `isBackendConfigured()` first, or call `requireApiUrl()`, which
+    throws a readable error instead of `Invalid URL`. Never add a fallback host.
+  - `isKizunaAIEnabled()` also needs a backend. `isCloudAuthEnabled()` gates the auth overlay (`Home.tsx`,
+    `setAuthOverlay`), and `auth-client.ts` uses a stub fetch when cloud auth is off.
+  - In Electron, `electron/main.js` skips the Better Auth adapter without a backend and registers stub cookie IPC
+    handlers.
+  - PostHog is compiled off: `isAnalyticsEnabled()` returns false, the key and host are empty, `usePostHog` returns
+    null, and `shareUsageData` defaults to false.
+- **Providers.** `isByokOnly()` holds unless `VITE_ENABLE_ALL_PROVIDERS=true`. While it holds,
+  `presentProviders` (`src/providers/registry.ts`) offers only `BYOK_PROVIDER_IDS`: `gemini`, `openai`,
+  `openai_translate` and `openai_live`. OpenAI Live is not offered on the web.
+- **Language pair.** The default is `vi → en`, read as "I speak [source] → they hear [target]". The participant leg
+  (Translation I hear) runs the reverse direction. A pair the user already stored is kept.
+- **Updates.** Auto-update is off unless `VITE_UPDATE_REPO=owner/repo` is set (`parseUpdateRepo` in
+  `electron/update-manager.js`). Without it, the app never asks upstream's releases.
+- **Tests.**
+  - `src/setupTests.ts` puts the legacy suite in full mode: it sets a backend, Kizuna AI on and all providers.
+  - `src/utils/byokBuild.test.ts` clears that and pins the fork's own defaults. Keep it green when a gate changes.
+  - Test files that mock `utils/environment` must include `isBackendConfigured`.
+  - The one known failure is `accel.test.ts`, which also fails upstream.
+  - `npx tsc --noEmit` has 89 errors that come from upstream. Add none.
+- **Unsigned builds.** `npm run dist:unsigned [-- mac linux win]` runs `scripts/build-unsigned.mjs`, which strips the
+  signing environment.
+  - **macOS** (on a Mac): builds `sokuji-audio-host` with `npm run build:audio-host` (needs swiftc), then a zip and
+    a pkg into `out/unsigned/`. Without the helper, sessions fail with "Capture helper unavailable". The afterPack
+    hook signs the bundle ad hoc. The pkg installs only to `/Applications`, and its postinstall installs the
+    SokujiVirtualAudio driver.
+  - **Linux:** an AppImage and a deb (x64) into `out/unsigned-linux/`, built in Docker (`electronuserland/builder:20`)
+    when the host is not Linux.
+  - **Windows:** a portable exe and a zip (x64) into `out/unsigned-win/`, built in Docker
+    (`electronuserland/builder:wine`). There is no NSIS installer, because it crashes under Wine/qemu. There is no
+    capture helper either, since it needs MSVC: use "All system audio" as the source.
+- **Per-platform resources** (`package.json` `build`). electron-builder copies `extraResources` twice, once from the
+  top-level list and once from the platform list. So `!resources/bin{,/**/*}` must be in the top-level list. Each
+  platform list must be a full list (`assets`, `resources` and its exclusions): a list that holds only exclusions
+  copies the whole project, about 1.3 GB.
+- **Virtual audio.**
+  - **macOS:** the meeting mic is the SokujiVirtualAudio driver.
+  - **Windows:** VB-CABLE, where the meeting mic is "CABLE Output".
+  - **Linux:** `pactl` creates `Sokuji_Virtual_Mic` and `Sokuji_Virtual_Speaker`. Capturing one app needs
+    PipeWire (`pw-link`).
+- **Team guide.** `docs/huong-dan-su-dung.html` is the self-contained Vietnamese install and usage guide for all
+  three platforms. Update it when the UI flow, the defaults or the packages change.
+
 ## Development Commands
 
 ### Running the Application
@@ -377,7 +430,7 @@ if (isElectron()) {
 
 // Get backend URL (respects VITE_BACKEND_URL env var)
 import { getBackendUrl, getApiUrl } from '../utils/environment';
-const apiUrl = getApiUrl(); // https://sokuji.kizuna.ai/api
+const apiUrl = getApiUrl(); // '' when no backend is configured (the fork's default); guard with isBackendConfigured()
 ```
 
 ### Zustand Store Patterns
@@ -426,7 +479,10 @@ useSettingsStore.subscribe(
 - Source maps enabled for debugging
 
 ### Environment Variables
-- `VITE_BACKEND_URL`: Backend API URL (default: `https://sokuji.kizuna.ai`)
+- `VITE_BACKEND_URL`: Backend API URL (empty in this fork: no backend; upstream used `https://sokuji.kizuna.ai`)
+- `VITE_ENABLE_ALL_PROVIDERS`: `true` offers every compiled provider; otherwise only the BYOK OpenAI/Gemini set
+- `VITE_UPDATE_REPO`: `owner/repo` whose GitHub releases the updater follows; empty turns updates off
+- `VITE_POSTHOG_KEY`: empty; telemetry is compiled off
 - `VITE_ENABLE_KIZUNA_AI`: Enable Kizuna AI provider in production (`true`/`false`)
 - `VITE_ENABLED_PROVIDERS`: the comma-separated ids of the `flagged` providers a release
   offers (`enabledProviderIds` in `src/utils/environment.ts`, read by `isPresent`);

@@ -55,8 +55,8 @@ describe("OpenAI Translate's languages", () => {
   });
 
   it('starts from English into Chinese', () => {
-    expect(translateLanguages.initial!(S)).toEqual({ source: 'en', target: 'zh' });
-    expect(normalizePair(translate, S, translateLanguages.initial!(S))).toEqual({ source: 'en', target: 'zh' });
+    expect(translateLanguages.initial!(S)).toEqual({ source: 'vi', target: 'en' });
+    expect(normalizePair(translate, S, translateLanguages.initial!(S))).toEqual({ source: 'vi', target: 'en' });
   });
 
   it('reverses a pair whose source it speaks, and no other: the participant leg of a source-only language is refused (D20)', () => {

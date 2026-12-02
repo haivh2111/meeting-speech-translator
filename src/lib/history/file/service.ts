@@ -9,7 +9,7 @@ import { currentAuth } from '../../../app/currentAuth';
 import { useAccountStore } from '../../../stores/accountStore';
 import { useLineUpStore } from '../../../stores/lineUpStore';
 import { useProviderStore } from '../../../stores/providerStore';
-import { getApiUrl } from '../../../utils/environment';
+import { getApiUrl, isBackendConfigured } from '../../../utils/environment';
 import { accountPayer } from '../../session/payerChoice';
 import { useWordList } from '../../words/list';
 import type { SessionWords } from '../../run/types';
@@ -58,7 +58,7 @@ export async function fileRecognitionFromStores(): Promise<FileRecognitionServic
   if ('missing' in spec || !('hosted' in spec)) return spec;
   // Kizuna AI's service takes the sign-in for a key, and charges the payer hosted notes name.
   const auth = currentAuth();
-  if (auth?.signedIn !== true) return { missing: 'sign-in' };
+  if (!isBackendConfigured() || auth?.signedIn !== true) return { missing: 'sign-in' };
   // The payer is this account's. Another account signed in before a later track would send its own token with this
   // payer, so its token is not handed out: the job stops there, as at a sign-out.
   const userId = auth.userId ?? null;

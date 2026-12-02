@@ -8,7 +8,7 @@
 // `__LANGUAGE__` mark; anything else keeps what was there.
 import { ServiceFactory } from '../../services/ServiceFactory';
 import { persistSetting } from '../../services/persistSetting';
-import { getApiUrl } from '../../utils/environment';
+import { getApiUrl, isBackendConfigured } from '../../utils/environment';
 import texts from './prompts.json';
 
 export type NotesPromptName = 'whole-meeting' | 'meeting-part' | 'combine-parts' | 'check-names';
@@ -83,6 +83,8 @@ export async function loadStoredPrompts(deps: PromptSourceDeps = {}): Promise<vo
 
 /** Asks the backend; a good answer for a family replaces the stored one and is stored. */
 export async function refreshPrompts(deps: PromptSourceDeps = {}): Promise<void> {
+  // No backend configured: the built-in and stored prompts stand, and no request is sent.
+  if (!isBackendConfigured()) return;
   const send = deps.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   let answer: Partial<PromptSets>;
   try {

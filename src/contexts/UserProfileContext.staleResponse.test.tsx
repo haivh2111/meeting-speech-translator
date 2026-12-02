@@ -21,6 +21,7 @@ vi.mock('../lib/auth/hooks', () => ({
 }));
 
 vi.mock('../utils/environment', () => ({
+  isBackendConfigured: () => true,
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',
   isElectron: () => false,
   isExtension: () => false,

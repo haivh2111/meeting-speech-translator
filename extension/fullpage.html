@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Before any stylesheet: paints the cached appearance scheme (copied from public/theme-boot.js). -->
-    <script src="./theme-boot.js"></script>
+    <!-- Before any stylesheet: paints the cached appearance scheme (copied from public/theme-boot.js). A classic
+         script on purpose, so it runs before the first paint: `vite-ignore` leaves the tag as written. -->
+    <script src="./theme-boot.js" vite-ignore></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <meta

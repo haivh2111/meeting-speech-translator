@@ -3,16 +3,16 @@
 
 import { isElectron, isExtension, isWeb } from '../utils/environment';
 
-export const ANALYTICS_CONFIG = {
-  // The E2E build (`--mode e2e`) never reports: its sessions are test runs, whatever key the build machine has.
-  POSTHOG_KEY: import.meta.env.MODE === 'e2e' ? '' : import.meta.env.VITE_POSTHOG_KEY || '',
-  POSTHOG_HOST: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
-} as const;
-
-// Helper to check if analytics is configured
-export const isAnalyticsEnabled = (): boolean => {
-  return Boolean(ANALYTICS_CONFIG.POSTHOG_KEY);
+// Telemetry is disabled in this build: no PostHog key is ever read, whatever the
+// build environment sets, so no analytics client is constructed and every
+// tracking wrapper (`useAnalytics`, error tracking) is a no-op.
+export const ANALYTICS_CONFIG: { readonly POSTHOG_KEY: string; readonly POSTHOG_HOST: string } = {
+  POSTHOG_KEY: '',
+  POSTHOG_HOST: '',
 };
+
+// Always false: analytics is compiled off.
+export const isAnalyticsEnabled = (): boolean => false;
 
 // Environment detection that works in both Electron and extension
 export const getEnvironment = (): 'development' | 'production' => {

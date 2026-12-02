@@ -41,7 +41,8 @@
     ],
     "extraResources": [
       "assets",
-      "resources"
+      "resources",
+      "!resources/bin{,/**/*}"
     ],
     "linux": {
       "target": [
@@ -62,6 +63,11 @@
       ],
       "category": "AudioVideo",
       "icon": "assets/icon.png",
+      "extraResources": [
+        "assets",
+        "resources",
+        "!resources/bin{,/**/*}"
+      ],
       "executableName": "sokuji"
     },
     "mac": {
@@ -83,6 +89,11 @@
       ],
       "category": "public.app-category.utilities",
       "icon": "assets/icon.icns",
+      "extraResources": [
+        "assets",
+        "resources",
+        "!resources/bin/win32-*{,/**/*}"
+      ],
       "identity": "jiang zhuo (48ST7Q3ACJ)",
       "hardenedRuntime": true,
       "entitlements": "electron/entitlements.mac.plist",
@@ -92,9 +103,19 @@
       },
       "notarize": true
     },
+    "win": {
+      "extraResources": [
+        "assets",
+        "resources",
+        "!resources/bin/darwin-*{,/**/*}"
+      ]
+    },
     "pkg": {
       "scripts": "../pkg-scripts",
       "installLocation": "/Applications",
+      "allowAnywhere": false,
+      "allowCurrentUserHome": false,
+      "allowRootDirectory": true,
       "isRelocatable": false,
       "isVersionChecked": false,
       "artifactName": "${productName}-${version}-${arch}.${ext}"
@@ -213,6 +234,7 @@
     "package": "npm run build && electron-forge package",
     "make": "npm run build && electron-forge make",
     "make:pkg": "npm run build && electron-builder --mac pkg --publish never -c.directories.output=out/make-mac",
+    "dist:unsigned": "node scripts/build-unsigned.mjs",
     "postinstall": "electron-rebuild && bash scripts/copy-ort-wasm.sh",
     "extension:build": "cd extension && npx vite build",
     "extension:dev": "cd extension && npx vite build --watch --mode development",

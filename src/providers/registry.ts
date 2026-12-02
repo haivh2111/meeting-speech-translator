@@ -8,7 +8,7 @@ import { registerCatalog } from '../lib/lineup/catalog';
 import { registerPresentProviders } from '../lib/plan/present';
 import { isPresent, type PresenceEnv } from '../lib/provider/presence';
 import type { AnyProvider } from '../lib/provider/types';
-import { debugSwitchOn, enabledProviderIds, getEnvironment, isDevelopmentMode, isKizunaAIEnabled } from '../utils/environment';
+import { debugSwitchOn, enabledProviderIds, getEnvironment, isByokOnly, isDevelopmentMode, isKizunaAIEnabled } from '../utils/environment';
 import { fakeLeasedProvider } from './fake/leased';
 import { fakeProvider } from './fake/provider';
 import { fakeTranscriberProvider } from './fake/transcriber';
@@ -50,9 +50,24 @@ export function currentPresenceEnv(): PresenceEnv {
   return { platform: getEnvironment(), dev: isDevelopmentMode(), enabled: enabledProviderIds(), kizuna: isKizunaAIEnabled(), switchOn: debugSwitchOn };
 }
 
+/**
+ * BYOK build: the only providers ever offered are OpenAI's and Gemini's realtime services, each run with the user's
+ * own key and each covering every stage (transcription, translation, voice) by itself, English and Vietnamese
+ * included. The translate-only text models are left out: they need another provider for recognition and voice.
+ * Every other provider stays compiled (a stored line-up that names one stays readable) but is not offered, unless
+ * VITE_ENABLE_ALL_PROVIDERS is 'true' (`isByokOnly`). The development-only fakes are exempt, for tests and the E2E
+ * build.
+ */
+export const BYOK_PROVIDER_IDS: ReadonlySet<string> = new Set([
+  'gemini',
+  'openai', 'openai_translate', 'openai_live',
+]);
+const DEV_ONLY_IDS: ReadonlySet<string> = new Set(DEV_ONLY.map((p) => p.id));
+
 /** The providers offered here, in UI order. */
 export function presentProviders(env: PresenceEnv = currentPresenceEnv()): readonly AnyProvider[] {
-  return PROVIDERS.filter((p) => isPresent(p, env));
+  const byokOnly = isByokOnly();
+  return PROVIDERS.filter((p) => (!byokOnly || BYOK_PROVIDER_IDS.has(p.id) || DEV_ONLY_IDS.has(p.id)) && isPresent(p, env));
 }
 
 export function getProvider(id: string): AnyProvider | undefined {

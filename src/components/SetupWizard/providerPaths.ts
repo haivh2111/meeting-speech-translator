@@ -51,7 +51,7 @@ export function availablePaths(): ProviderPath[] {
   const paths: ProviderPath[] = [];
   if (present.some((p) => p.kind === 'managed')) paths.push('managed');
   if (present.some((p) => p.kind === 'own-key')) paths.push('own-key');
-  paths.push('offline');
+  if (present.some((p) => p.kind === 'local')) paths.push('offline');
   return paths;
 }
 

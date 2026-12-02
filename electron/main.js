@@ -59,7 +59,7 @@ const mainPageUrl = () => (isDevBuild() ? 'http://localhost:5173' : pathToFileUR
 // An IPC call from the main window's own page: the webContents alone would also pass a page the window was taken to.
 const isMainPageSender = (sender) => sender === mainWindow?.webContents && isAppPage(sender.getURL(), mainPageUrl());
 
-const { UpdateManager } = require('./update-manager');
+const { UpdateManager, parseUpdateRepo } = require('./update-manager');
 // The local engine: registered with the IPC below, once `app` is ready to answer getPath().
 let nativeHost = { stop: () => Promise.resolve(), kill: () => {} };
 
@@ -639,9 +639,24 @@ app.whenReady().then(async () => {
 
   registerOutputFormFactor({ ipcMain, powerMonitor, app, getWindows: () => BrowserWindow.getAllWindows() });
 
-  // Initialize Better Auth adapter
+  // Initialize Better Auth adapter — only with a configured backend. An empty or malformed VITE_BACKEND_URL is the
+  // BYOK build: no cookie interception, no network diagnostics on a backend, and nothing sent to Sokuji's servers.
+  // The renderer's invoke channels still get handlers, answering as a device that was never signed in.
+  const backendUrl = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+  let backendConfigured = false;
   try {
-    const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8787';
+    const { protocol } = new URL(backendUrl);
+    backendConfigured = protocol === 'http:' || protocol === 'https:';
+  } catch {
+    backendConfigured = false;
+  }
+  if (!backendConfigured) {
+    console.log('[Sokuji] [Main] No backend configured (VITE_BACKEND_URL is empty): cloud auth disabled, BYOK mode');
+    ipcMain.handle('get-cookies', async () => ({}));
+    ipcMain.handle('set-cookie', async () => true);
+    ipcMain.handle('clear-cookies', async () => true);
+    ipcMain.handle('session-network:set-enabled', async () => false);
+  } else try {
     const origin = isDev ? 'http://localhost:5173' : PACKAGED_ORIGIN;
 
     console.log(`[Sokuji] [Main] Initializing Better Auth adapter with backend: ${backendUrl}, origin: ${origin}`);
@@ -754,6 +769,8 @@ app.whenReady().then(async () => {
   // keeps this instance alive while the new one starts.
   global.updateManager = new UpdateManager(mainWindow, {
     beforeInstall: (fn) => closeHandshake.endSessionThen(fn),
+    // BYOK build: updates come only from a release repository the build names (`owner/repo`); none, none at all.
+    repo: parseUpdateRepo(import.meta.env.VITE_UPDATE_REPO),
   });
   // An E2E run never asks the release feed anything.
   if (!IS_E2E) global.updateManager.checkAfterDelay(5000);

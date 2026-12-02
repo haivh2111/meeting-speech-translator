@@ -10,8 +10,15 @@ const { squirrelFeedUrl, isSquirrelInstall, isSquirrelFirstRun, createSquirrelDo
 
 /** `downloadPath` once Squirrel has applied a package itself: there is no file of ours to run. */
 const SQUIRREL_APPLIED = '__squirrel__';
-/** Where releases live: the check (electron-updater) and the Windows feed (Squirrel) read the same repository. */
-const GITHUB_REPO = { owner: 'kizuna-ai-lab', repo: 'sokuji' };
+/**
+ * Where releases live: the check (electron-updater) and the Windows feed (Squirrel) read the same repository.
+ * BYOK build: there is none unless the build names one (VITE_UPDATE_REPO, read by main.js). Upstream's releases are
+ * not this build: offering them would replace it with an app that signs in to the cloud and reports usage.
+ */
+function parseUpdateRepo(value) {
+  const match = /^\s*([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\s*$/.exec(value || '');
+  return match ? { owner: match[1], repo: match[2] } : null;
+}
 /** A Setup.exe in the temp directory older than this is a leftover, never a download in progress. */
 const STALE_INSTALLER_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -22,9 +29,13 @@ class UpdateManager {
    *   before an install starts; the install runs once it calls `proceed`.
    *   main.js ends a running session there first, so the install's own quit
    *   is not held by the close handshake.
+   * @param {{owner: string, repo: string} | null} [options.repo] - The release
+   *   repository; null (the default) turns updates off: no check is made, and
+   *   a check the user asks for answers that there is nothing newer.
    */
-  constructor(mainWindow, { beforeInstall = (fn) => fn() } = {}) {
+  constructor(mainWindow, { beforeInstall = (fn) => fn(), repo = null } = {}) {
     this.mainWindow = mainWindow;
+    this.repo = repo;
     this.beforeInstall = beforeInstall;
     this.downloadPath = null;
     this._updateInfo = null;
@@ -33,10 +44,10 @@ class UpdateManager {
     // version unpacked beside the running one, old one kept — see
     // electron/squirrel-update.js); the full Setup.exe stays as the fallback.
     this._installing = false;
-    this._squirrel = process.platform === 'win32' && isSquirrelInstall({ execPath: process.execPath, existsSync: fs.existsSync })
+    this._squirrel = repo && process.platform === 'win32' && isSquirrelInstall({ execPath: process.execPath, existsSync: fs.existsSync })
       ? createSquirrelDownload({
           autoUpdater: squirrelAutoUpdater,
-          feedUrl: squirrelFeedUrl({ ...GITHUB_REPO, env: process.env, isPackaged: app.isPackaged }),
+          feedUrl: squirrelFeedUrl({ ...repo, env: process.env, isPackaged: app.isPackaged }),
           onStatus: (s) => this._sendStatus(s),
           onError: (err) => console.error('[Sokuji] [UpdateManager] Squirrel error:', err),
         })
@@ -56,11 +67,15 @@ class UpdateManager {
       console.log(`[Sokuji] [UpdateManager] Linux runtime: isAppImage=${this.isAppImage}, APPIMAGE=${process.env.APPIMAGE || '<unset>'}`);
     }
 
-    // Configure GitHub provider
-    autoUpdater.setFeedURL({
-      provider: 'github',
-      ...GITHUB_REPO,
-    });
+    // Configure GitHub provider, when this build has a release repository at all.
+    if (repo) {
+      autoUpdater.setFeedURL({
+        provider: 'github',
+        ...repo,
+      });
+    } else {
+      console.log('[Sokuji] [UpdateManager] Updates are off: this build names no release repository (VITE_UPDATE_REPO)');
+    }
 
     this._setupAutoUpdaterEvents();
     this._setupIpcHandlers();
@@ -122,7 +137,7 @@ class UpdateManager {
   _setupIpcHandlers() {
     ipcMain.handle('update-check', async () => {
       try {
-        await autoUpdater.checkForUpdates();
+        await this._check();
         return { success: true };
       } catch (err) {
         console.error('Update check failed:', err);
@@ -271,7 +286,7 @@ class UpdateManager {
     if (!exeFile) return null;
     return {
       fileName: exeFile.url,
-      url: `https://github.com/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/releases/download/v${encodeURIComponent(info.version)}/${encodeURIComponent(exeFile.url)}`,
+      url: `https://github.com/${this.repo.owner}/${this.repo.repo}/releases/download/v${encodeURIComponent(info.version)}/${encodeURIComponent(exeFile.url)}`,
       expected: { size: exeFile.size, sha512: exeFile.sha512 },
     };
   }
@@ -473,8 +488,17 @@ class UpdateManager {
     return this.checkForUpdates();
   }
 
+  /** The one way a check reaches the feed: with no release repository it asks nothing and answers that nothing is newer. */
+  _check() {
+    if (!this.repo) {
+      this._sendStatus({ status: 'not-available' });
+      return Promise.resolve(null);
+    }
+    return autoUpdater.checkForUpdates();
+  }
+
   checkForUpdates() {
-    return autoUpdater.checkForUpdates().catch((err) => {
+    return this._check().catch((err) => {
       console.error('Update check failed:', err);
       this._sendStatus({ status: 'error', message: err.message || String(err) });
     });
@@ -485,6 +509,7 @@ class UpdateManager {
    * #10: Send error status to renderer on failure (consistent with manual check).
    */
   checkAfterDelay(delayMs = 5000) {
+    if (!this.repo) return;
     if (isSquirrelFirstRun(process.argv)) {
       // The launch right after an install. The check itself is an HTTPS read,
       // but a download it led to would run Update.exe while the install still
@@ -493,7 +518,7 @@ class UpdateManager {
       return;
     }
     setTimeout(() => {
-      autoUpdater.checkForUpdates().catch((err) => {
+      this._check().catch((err) => {
         console.error('Startup update check failed:', err);
         this._sendStatus({ status: 'error', message: err.message || String(err) });
       });
@@ -501,4 +526,4 @@ class UpdateManager {
   }
 }
 
-module.exports = { UpdateManager };
+module.exports = { UpdateManager, parseUpdateRepo };

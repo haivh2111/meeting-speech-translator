@@ -148,7 +148,7 @@ export const TRANSLATE_SOURCES: readonly LanguageOption[] = [
 export const translateLanguages: Provider<TranslateSettings, never, never>['languages'] = {
   sources: () => TRANSLATE_SOURCES,
   targets: () => TRANSLATE_TARGETS,
-  initial: () => ({ source: 'en', target: 'zh' }),
+  initial: () => ({ source: 'vi', target: 'en' }),
   // Its codes are the app's: the target goes out as `output.language` unchanged.
   wire: wireTable([...new Set([...TRANSLATE_TARGETS, ...TRANSLATE_SOURCES].map((o) => o.value))].map((code) => [code] as const)),
 };
