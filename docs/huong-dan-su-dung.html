@@ -169,7 +169,7 @@
         <li><strong>Gemini</strong>: tạo tại <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>.</li>
       </ul>
     </li>
-    <li><strong>Tai nghe</strong>: nên dùng. Nếu bản dịch phát ra loa, micro có thể thu lại và dịch lặp.</li>
+    <li><strong>Tai nghe</strong>: nên dùng. Nếu bản dịch phát ra loa, micro có thể thu lại và dịch lặp. Với <strong>AirPods</strong> hoặc tai nghe Bluetooth khác, nên dùng micro của máy tính làm micro và để tai nghe chỉ làm loa: khi micro của tai nghe Bluetooth được dùng, âm thanh nó phát ra bị giảm chất lượng.</li>
     <li><strong>Micro</strong>: micro có sẵn của máy hoặc micro rời đều được.</li>
     <li><strong>Máy tính</strong>:
       <ul>
@@ -249,7 +249,7 @@
       </ol>
       <div class="note">
         <strong>Lưu ý cho bản Windows này</strong>
-        Đây là bản chạy trực tiếp (portable/zip), không có trình cài đặt, nên không tạo shortcut trong Start menu và không tự cập nhật. Muốn có shortcut, chuột phải vào <code>Sokuji.exe</code> → <span class="ui">Pin to Start</span>. Bản này chưa được chạy thử trên máy Windows thật.
+        Đây là bản chạy trực tiếp (portable/zip), không có trình cài đặt, nên không tạo shortcut trong Start menu và không tự cập nhật. Muốn có shortcut, chuột phải vào <code>Sokuji.exe</code> → <span class="ui">Pin to Start</span>. Với <span class="ui">Bản dịch tôi nghe</span>, hãy chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>: bản này không thu âm riêng được từng ứng dụng. Bản này chưa được chạy thử trên máy Windows thật.
       </div>
     </div>
 
@@ -379,6 +379,10 @@ sudo apt install libfuse2</code></pre>
       <tr>
         <td>Cảnh báo "không thể thiết lập micro/loa ảo"</td>
         <td><strong>macOS</strong>: cài lại bằng file <code>.pkg</code>, rồi chạy <code>sudo killall coreaudiod</code>.<br><strong>Ubuntu</strong>: <code>sudo apt install pulseaudio-utils</code>, rồi bấm <span class="ui">Thử lại</span>.<br><strong>Windows</strong>: cài VB-CABLE rồi khởi động lại máy.</td>
+      </tr>
+      <tr>
+        <td>"Phiên không khởi động được: The system audio capture did not start (Capture helper unavailable)"</td>
+        <td>Nguồn của <span class="ui">Bản dịch tôi nghe</span> đang là một ứng dụng cụ thể, nhưng thiếu công cụ thu âm.<br><strong>macOS</strong>: cài lại bằng file <code>.pkg</code> mới nhất.<br><strong>Windows</strong>: chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>.</td>
       </tr>
       <tr>
         <td>Key bị báo không hợp lệ</td>

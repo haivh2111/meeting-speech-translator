@@ -8,14 +8,18 @@
  *
  * Output: out/unsigned/ (macOS), out/unsigned-linux/, out/unsigned-win/.
  *
- * - macOS (on a Mac only): zip + pkg for this machine's arch, `mac.identity` null and notarization off. The afterPack
- *   hook (scripts/electron-builder-fuses.js) ad-hoc signs the bundle, which Apple Silicon needs to launch it at all.
- *   The pkg also installs the SokujiVirtualAudio driver.
+ * - macOS (on a Mac only): zip + pkg for this machine's arch, `mac.identity` null and notarization off. The capture
+ *   helper (sokuji-audio-host, `npm run build:audio-host`, needs Xcode's swiftc) is built first: without it, choosing
+ *   one application as the source of "Translation I hear" fails to start. The afterPack hook
+ *   (scripts/electron-builder-fuses.js) ad-hoc signs the bundle, which Apple Silicon needs to launch it at all. The
+ *   pkg also installs the SokujiVirtualAudio driver.
  * - Linux: AppImage + deb (x64). Nothing is signed on Linux. On a non-Linux host it runs in Docker
  *   (electronuserland/builder), since the AppImage tools are x86_64 Linux binaries.
  * - Windows: a portable .exe and a zip (x64), unsigned. On a non-Windows host it runs in Docker
  *   (electronuserland/builder:wine). No NSIS installer here: building one runs it under Wine, which crashes under the
- *   x86 emulation an Apple Silicon Mac gives Docker. Releases build Windows with Forge on a Windows runner.
+ *   x86 emulation an Apple Silicon Mac gives Docker. Releases build Windows with Forge on a Windows runner. Its
+ *   capture helper needs MSVC, so a Windows package built elsewhere has none: there, "Translation I hear" works with
+ *   "All system audio" as its source, not with one application.
  *
  * Every signing variable is removed from the environment first, so a certificate or Apple credential set in the
  * shell cannot half-enable signing (electron-builder refuses a partial APPLE_API_* set, and an empty CSC_LINK breaks
@@ -71,11 +75,16 @@ run('npm', ['run', 'build']);
 
 for (const target of targets) {
   if (target === 'mac') {
+    run('npm', ['run', 'build:audio-host']);
     electronBuilder(['--mac', 'zip', 'pkg', `--${hostArch}`, '-c.directories.output=out/unsigned']);
   } else if (target === 'linux') {
     electronBuilder(['--linux', 'AppImage', 'deb', '--x64', '-c.directories.output=out/unsigned-linux'],
       host === 'linux' ? null : 'electronuserland/builder:20');
   } else {
+    if (host !== 'win') {
+      console.warn('\n[build-unsigned] Windows built off Windows: no capture helper (it needs MSVC). "Translation I hear" '
+        + 'works there with "All system audio" as its source, not with one application.');
+    }
     electronBuilder([
       '--win', 'portable', 'zip', '--x64', '-c.directories.output=out/unsigned-win', '-c.win.icon=assets/icon.ico',
       '-c.portable.artifactName=${productName}-${version}-${arch}-portable.${ext}',
