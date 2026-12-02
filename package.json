@@ -95,6 +95,9 @@
     "pkg": {
       "scripts": "../pkg-scripts",
       "installLocation": "/Applications",
+      "allowAnywhere": false,
+      "allowCurrentUserHome": false,
+      "allowRootDirectory": true,
       "isRelocatable": false,
       "isVersionChecked": false,
       "artifactName": "${productName}-${version}-${arch}.${ext}"

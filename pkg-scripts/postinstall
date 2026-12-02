@@ -27,8 +27,14 @@ if [ -d "/Applications/Sokuji.app" ]; then
     fi
 fi
 
-# Install the virtual audio driver from the app bundle
+# Install the virtual audio driver from the app bundle. PackageKit passes the
+# install location as $2 (the pkg allows only /Applications, see package.json's
+# "pkg" block: a per-user install put the app in ~/Applications, where this
+# script never looked, and could not write /Library anyway).
 DRIVER_SOURCE="/Applications/Sokuji.app/Contents/Resources/resources/drivers/SokujiVirtualAudio.driver"
+if [ -n "$2" ] && [ -d "$2/Sokuji.app" ]; then
+    DRIVER_SOURCE="$2/Sokuji.app/Contents/Resources/resources/drivers/SokujiVirtualAudio.driver"
+fi
 DRIVER_DEST="/Library/Audio/Plug-Ins/HAL/SokujiVirtualAudio.driver"
 
 # Ensure HAL plugins directory exists
@@ -100,7 +106,7 @@ if [ -d "$DRIVER_SOURCE" ]; then
         echo "Sokuji postinstall: Virtual audio driver installed successfully"
     fi
 else
-    echo "Sokuji postinstall: Warning - Virtual audio driver not found in app bundle"
+    echo "Sokuji postinstall: Warning - Virtual audio driver not found at $DRIVER_SOURCE"
 fi
 
 echo "Sokuji postinstall: Installation completed"

@@ -59,7 +59,7 @@ const mainPageUrl = () => (isDevBuild() ? 'http://localhost:5173' : pathToFileUR
 // An IPC call from the main window's own page: the webContents alone would also pass a page the window was taken to.
 const isMainPageSender = (sender) => sender === mainWindow?.webContents && isAppPage(sender.getURL(), mainPageUrl());
 
-const { UpdateManager } = require('./update-manager');
+const { UpdateManager, parseUpdateRepo } = require('./update-manager');
 // The local engine: registered with the IPC below, once `app` is ready to answer getPath().
 let nativeHost = { stop: () => Promise.resolve(), kill: () => {} };
 
@@ -769,6 +769,8 @@ app.whenReady().then(async () => {
   // keeps this instance alive while the new one starts.
   global.updateManager = new UpdateManager(mainWindow, {
     beforeInstall: (fn) => closeHandshake.endSessionThen(fn),
+    // BYOK build: updates come only from a release repository the build names (`owner/repo`); none, none at all.
+    repo: parseUpdateRepo(import.meta.env.VITE_UPDATE_REPO),
   });
   // An E2E run never asks the release feed anything.
   if (!IS_E2E) global.updateManager.checkAfterDelay(5000);
