@@ -51,6 +51,7 @@ vi.mock('../../lib/analytics', () => ({ useAnalytics: () => ({ trackEvent: vi.fn
 // refuses to resolve under a worktree, and the suite fails to load at all.
 vi.mock('../../stores/settingsStore', () => ({ useSetAuthOverlay: () => vi.fn() }));
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isElectron: () => false,
   getBackendUrl: () => 'https://sokuji.kizuna.ai',
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',

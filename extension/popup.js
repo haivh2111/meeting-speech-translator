@@ -9,8 +9,9 @@ import { deriveSiteInfo, deriveSiteGroups } from './platformIcons';
 // Analytics configuration - uses environment variables
 // Fork projects can disable analytics by not setting POSTHOG_KEY
 const ANALYTICS_CONFIG = {
-  POSTHOG_KEY: import.meta.env.VITE_POSTHOG_KEY || '',
-  POSTHOG_HOST: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com'
+  // Telemetry is disabled in this build: no key is read.
+  POSTHOG_KEY: '',
+  POSTHOG_HOST: ''
 };
 
 // Helper to check if analytics is enabled

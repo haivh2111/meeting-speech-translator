@@ -4,6 +4,7 @@ const generate = vi.fn();
 vi.mock('../auth-client', () => ({ authClient: { oneTimeToken: { generate: (...a: unknown[]) => generate(...a) } } }));
 let electron = false;
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isElectron: () => electron,
   getBackendUrl: () => 'https://sokuji.kizuna.ai',
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',

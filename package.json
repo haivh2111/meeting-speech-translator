@@ -213,6 +213,7 @@
     "package": "npm run build && electron-forge package",
     "make": "npm run build && electron-forge make",
     "make:pkg": "npm run build && electron-builder --mac pkg --publish never -c.directories.output=out/make-mac",
+    "dist:unsigned": "node scripts/build-unsigned.mjs",
     "postinstall": "electron-rebuild && bash scripts/copy-ort-wasm.sh",
     "extension:build": "cd extension && npx vite build",
     "extension:dev": "cd extension && npx vite build --watch --mode development",

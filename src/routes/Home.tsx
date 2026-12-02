@@ -14,7 +14,7 @@ import { loadSessionStores } from '../app/loadStores';
 import { watchDevices } from '../lib/audio/deviceWatch';
 import { requestForSync, startNativeOutputs } from '../lib/audio/nativeOutputs';
 import { bindReadings } from '../app/readings';
-import { isElectron } from '../utils/environment';
+import { isCloudAuthEnabled, isElectron } from '../utils/environment';
 import { startPromptSource } from '../lib/notes/promptSource';
 import { upgradedBefore } from '../lib/prompts/coordinator';
 import { useFeaturePrompts } from '../stores/featurePromptsStore';
@@ -109,7 +109,7 @@ export function Home() {
         {/* Over the app, not instead of it: MainLayout and every provider above
             it stay mounted while the user signs in, so a running translation
             session survives the round trip. */}
-        <AuthOverlay />
+        {isCloudAuthEnabled() && <AuthOverlay />}
       </TourProvider>
     </UserProfileProvider>
   );

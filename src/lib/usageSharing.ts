@@ -13,7 +13,8 @@ interface OptClient {
   optOut(): void;
 }
 
-let on = true;
+// Opted out by default: telemetry is disabled in this build.
+let on = false;
 /** Whether the setting has been read: until then the client's own persisted choice stands, untouched. */
 let known = false;
 let client: OptClient | null = null;
@@ -43,7 +44,7 @@ export function attachUsageSharingClient(next: OptClient | null): void {
 
 /**
  * For a page that has no settings store but shares the browser's storage with the app (the extension popup): applies
- * the saved choice now and follows it when the app changes it. Nothing saved reads as sharing, the default.
+ * the saved choice now and follows it when the app changes it. Nothing saved reads as not sharing, the default.
  */
 export function followUsageSharingSetting(
   area: { get(key: string, cb: (result: Record<string, unknown>) => void): void },
@@ -54,9 +55,9 @@ export function followUsageSharingSetting(
   area.get(key, (result) => {
     // A failed read gives no result: the client keeps its own persisted choice.
     if (!result) return;
-    setUsageSharing(result[key] !== false);
+    setUsageSharing(result[key] === true);
   });
   onChanged.addListener((changes, changedArea) => {
-    if (changedArea === areaName && key in changes) setUsageSharing(changes[key].newValue !== false);
+    if (changedArea === areaName && key in changes) setUsageSharing(changes[key].newValue === true);
   });
 }

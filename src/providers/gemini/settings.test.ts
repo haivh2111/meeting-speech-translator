@@ -134,7 +134,7 @@ describe("Gemini's credentials and languages", () => {
       expect(geminiLanguages.sources(s)).toBe(GEMINI_TRANSLATE_SOURCES);
       expect(geminiLanguages.targets('en', s)).toBe(GEMINI_TRANSLATE_TARGETS);
     }
-    expect(geminiLanguages.initial?.(GEMINI_DEFAULTS)).toEqual({ source: 'en', target: 'ja' });
+    expect(geminiLanguages.initial?.(GEMINI_DEFAULTS)).toEqual({ source: 'en', target: 'vi' });
     const reverses = (s: typeof GEMINI_DEFAULTS, source: string, target: string) => reverseSupported({ languages: geminiLanguages }, s, { source, target });
     expect(reverses(DIALOGUE_MODEL, 'en', 'ja')).toBe(true);
     expect(reverses(TRANSLATE_MODEL, 'en', 'ja')).toBe(true);

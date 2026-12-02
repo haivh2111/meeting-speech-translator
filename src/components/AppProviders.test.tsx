@@ -13,7 +13,8 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('child')).toBeInTheDocument();
   });
 
-  it('exposes posthogClient via usePostHog (proves the provider is actually mounted)', () => {
+  // BYOK build: telemetry is compiled off, so usePostHog never hands out a client, even one passed in.
+  it('never exposes an analytics client through usePostHog', () => {
     const fakeClient = { capture: () => undefined } as unknown as Parameters<typeof AppProviders>[0]['posthogClient'];
     const Consumer = () => {
       const client = usePostHog();
@@ -24,6 +25,6 @@ describe('AppProviders', () => {
         <Consumer />
       </AppProviders>,
     );
-    expect(screen.getByTestId('ph').textContent).toBe('matched');
+    expect(screen.getByTestId('ph').textContent).toBe('no-match');
   });
 });

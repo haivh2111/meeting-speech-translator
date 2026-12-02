@@ -29,7 +29,7 @@
  */
 import type { Payer } from '../../lib/run/types';
 import { DEFAULT_SONIOX_REGION, asSonioxRegion, type SonioxRegion } from '../../lib/soniox/regions';
-import { getApiUrl } from '../../utils/environment';
+import { requireApiUrl } from '../../utils/environment';
 import { NOT_ORG_MEMBER, ORG_BALANCE_HELD, ORG_INSUFFICIENT_BALANCE, ORG_WALLET_FROZEN } from '../../lib/session/orgNotice';
 import { SonioxVoicesError } from './voicesClient';
 
@@ -244,7 +244,7 @@ export class ManagedVoicesClient {
     signal?: AbortSignal
   ): Promise<Response> {
     return this.fetchWithAuth(
-      `${getApiUrl()}/soniox/voices${path}${path.includes('?') ? '&' : '?'}region=${this.region}`,
+      `${requireApiUrl()}/soniox/voices${path}${path.includes('?') ? '&' : '?'}region=${this.region}`,
       init,
       timeoutMs,
       signal
@@ -363,7 +363,7 @@ export class ManagedVoicesClient {
     // must not cancel a mint whose response may already have acquired the
     // account's lease, since `preview-done` has to follow every acquired one.
     const body = await this.fetchJsonWithAuth<{ ttsApiKey?: unknown; region?: unknown }>(
-      `${getApiUrl()}/soniox/session-key`,
+      `${requireApiUrl()}/soniox/session-key`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -401,6 +401,6 @@ export class ManagedVoicesClient {
    * and swallows whatever it throws, so a 404 here is inert by design.
    */
   async previewDone(): Promise<void> {
-    await this.fetchWithAuth(`${getApiUrl()}/soniox/preview-done`, { method: 'POST' }, REQUEST_TIMEOUT_MS);
+    await this.fetchWithAuth(`${requireApiUrl()}/soniox/preview-done`, { method: 'POST' }, REQUEST_TIMEOUT_MS);
   }
 }

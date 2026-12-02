@@ -165,7 +165,7 @@ const LEDGER: Record<string, number> = {
   // VoiceDeleteModal and the rename in the picker row, so in both cases
   // there is nothing left to swallow and no breadcrumb to leave.
   'src/components/Settings/sections/VoiceCreateModal.tsx': 3,
-  'shared/index.tsx': 4,
+  'shared/index.tsx': 1,
   // SettingsInitializer.tsx's row (3) is gone, not lowered to 0: the switch
   // cut it to two jobs (plan 1e-3b-2 ruling 10), each reporting through
   // report.ts.

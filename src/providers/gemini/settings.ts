@@ -282,7 +282,7 @@ export function offersTranslate(s: Pick<GeminiSettings, 'model'>): boolean {
 export const geminiLanguages: Provider<GeminiSettings, never, never>['languages'] = {
   sources: (s) => (offersTranslate(s) ? GEMINI_TRANSLATE_SOURCES : GEMINI_DIALOGUE_LANGUAGES),
   targets: (_source, s) => (offersTranslate(s) ? GEMINI_TRANSLATE_TARGETS : GEMINI_DIALOGUE_LANGUAGES),
-  initial: () => ({ source: 'en', target: 'ja' }),
+  initial: () => ({ source: 'en', target: 'vi' }),
   // Google's codes are BCP-47 and the app's: Live Translate's targetLanguageCode is the code itself.
   wire: wireTable(GEMINI_LANGUAGE_TABLE.map(([value]) => [value] as const)),
 };

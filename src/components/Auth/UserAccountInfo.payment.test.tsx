@@ -28,6 +28,7 @@ vi.mock('../../lib/auth-client', () => ({ authClient: { oneTimeToken: { generate
 vi.mock('../../lib/analytics', () => ({ useAnalytics: () => ({ trackEvent: vi.fn(), resetUser: vi.fn() }) }));
 vi.mock('../../stores/settingsStore', () => ({ useSetAuthOverlay: () => vi.fn() }));
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isElectron: () => false,
   getBackendUrl: () => 'https://sokuji.kizuna.ai',
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',

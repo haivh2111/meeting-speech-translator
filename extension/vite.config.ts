@@ -120,7 +120,12 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       sourcemap: isDevMode ? 'inline' as const : false,
       minify: !isDevMode ? 'esbuild' as const : false,
+      // fullpage.js is ~2 MB minified and onnxruntime-web ~1 MB, both read from the extension's own package, never the
+      // network; the 500 kB default is a network heuristic. Set just above today's largest so a jump still warns.
+      chunkSizeWarningLimit: 2100,
       rollupOptions: {
+        // The timing breakdown is a profiling notice, not a problem in the output.
+        checks: { pluginTimings: false },
         input: {
           fullpage: path.resolve(__dirname, 'fullpage.html'),
           popup: path.resolve(__dirname, 'popup.html'),
@@ -167,8 +172,13 @@ export default defineConfig(({ mode }) => {
       // Omitted, the gate reads false in extension builds no matter how it is
       // configured — which makes the switch unturnable-on.
       // `featureGateForwarding.consistency.test.ts` fails when one is missing.
+      // BYOK build: Kizuna AI stays off in development builds too (it also needs VITE_BACKEND_URL).
       'import.meta.env.VITE_ENABLE_KIZUNA_AI': JSON.stringify(
-        envVal('VITE_ENABLE_KIZUNA_AI', 'false', 'true')
+        envVal('VITE_ENABLE_KIZUNA_AI', 'false', 'false')
+      ),
+      // 'true' offers every compiled provider; otherwise only OpenAI's and Gemini's realtime services (BYOK).
+      'import.meta.env.VITE_ENABLE_ALL_PROVIDERS': JSON.stringify(
+        envVal('VITE_ENABLE_ALL_PROVIDERS', 'false')
       ),
       // The flagged providers a release offers (D19), one comma-separated
       // list. Dev builds offer every flagged provider in code, so there is no

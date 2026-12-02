@@ -313,8 +313,16 @@ export default defineConfig(({ command, mode }) => {
       // plain file name, not Vite's default `.vite/manifest.json`: packagers
       // may skip dot-directories.
       manifest: 'asset-manifest.json',
+      // The renderer's main chunk is ~2.0 MB minified (~610 kB gzip), loaded at startup; how rolldown splits shared
+      // code between it and its startup chunks moves it by up to ~0.6 MB. The 500 kB default is a network heuristic;
+      // the desktop app and the extension load it from local disk, and the web build is not a target here. Splitting
+      // it is a real refactor (lazy routes and providers); the limit sits above today's size so a large jump still
+      // warns.
+      chunkSizeWarningLimit: 2700,
       // Vite 8 reads `rolldownOptions` (see the main-process config above).
       rolldownOptions: {
+        // The timing breakdown is a profiling notice, not a problem in the output.
+        checks: { pluginTimings: false },
         input: {
           main: fileURLToPath(new URL('./index.html', import.meta.url)),
           viewer: fileURLToPath(new URL('./viewer.html', import.meta.url)),

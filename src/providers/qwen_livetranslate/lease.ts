@@ -20,7 +20,7 @@ import { interruptedOutcome, recordNetworkAttempt, type NetworkOutcome } from '.
 import type { RunShape } from '../../lib/session/types';
 import type { LeaseContext, Payer, Resources, RunNotice } from '../../lib/run/types';
 import { budgetExhaustedParams, orgNoticeParams, orgRefusalCode } from '../../lib/session/orgNotice';
-import { getApiUrl } from '../../utils/environment';
+import { requireApiUrl } from '../../utils/environment';
 import { isEndpointId, type EndpointId } from './endpoints';
 import { qwenSpeech } from './kizunaBudget';
 import { asQwenRegion, QWEN_REGIONS, type QwenRegion } from './regions';
@@ -109,7 +109,7 @@ interface SessionReport {
 export interface QwenLeaseDeps {
   /** `fetch` in the app, read at call time; a stub in tests. */
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
-  /** The backend's API root; `getApiUrl()` by default. */
+  /** The backend's API root; `requireApiUrl()` by default. */
   apiUrl?: () => string;
 }
 
@@ -287,7 +287,7 @@ function signalEnd(
 /** Kizuna Qwen's `acquire`. One instance per provider: it remembers the last release still retrying, which the next acquire cancels. */
 export function createQwenLease(deps: QwenLeaseDeps = {}) {
   const doFetch: NonNullable<QwenLeaseDeps['fetch']> = (url, init) => (deps.fetch ?? fetch)(url, init);
-  const apiUrl = () => (deps.apiUrl ?? getApiUrl)();
+  const apiUrl = () => (deps.apiUrl ?? requireApiUrl)();
   /** The previous lease's `session-end` still retrying: stopped at the next acquire. The backend marks only the lease it names, so a late one ends nothing new; retrying it past the next Start only spends requests. */
   let previous: Ending | null = null;
 

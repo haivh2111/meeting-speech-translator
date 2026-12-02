@@ -3,7 +3,7 @@ import { managed } from '../../lib/provider/managed';
 import { asSonioxRegion } from '../../lib/soniox/regions';
 import { kizunaSonioxMinimumBalance } from './kizunaBudget';
 import { createKizunaLease } from './lease';
-import { getApiUrl } from '../../utils/environment';
+import { requireApiUrl } from '../../utils/environment';
 import { useManagedVoiceSource } from './managedVoiceSource';
 import { sonioxAdapter, sonioxFileRecognitionBase, sonioxProvider } from './provider';
 import { createSonioxSettingsView } from './SonioxSettings';
@@ -54,7 +54,7 @@ export function createKizunaSonioxProvider({ participantSpeech }: { participantS
     session: {
       prepare: createKizunaVoiceClaim(),
       // A voice-only lease is remembered in the app's storage until it is ended, for a launch after a crash to end.
-      acquire: createKizunaLease({ participantSpeech, apiUrl: getApiUrl, voiceLeases: voiceLeaseMemory }),
+      acquire: createKizunaLease({ participantSpeech, apiUrl: requireApiUrl, voiceLeases: voiceLeaseMemory }),
       minimumBalance: (shape, s) => kizunaSonioxMinimumBalance(shape, s, participantSpeech),
     },
   });

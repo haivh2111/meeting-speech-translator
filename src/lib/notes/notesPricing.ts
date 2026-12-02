@@ -3,7 +3,7 @@
 // The notes written by Kizuna AI cost the payer per call; the backend's public pricing table publishes what an hour of
 // meeting costs, live and after the session, as estimates (already including our margin). The notes card shows them.
 import { useEffect, useState } from 'react';
-import { getApiUrl } from '../../utils/environment';
+import { getApiUrl, isBackendConfigured } from '../../utils/environment';
 
 export interface NotesPricing {
   /** Dollars per million tokens, as charged (after K). */
@@ -24,6 +24,7 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 
 /** The table's notes estimates; null from a backend that predates them, a refusal, or no answer. */
 export async function fetchNotesPricing(send: typeof fetch = (input, init) => fetch(input, init)): Promise<NotesPricing | null> {
+  if (!isBackendConfigured()) return null;
   try {
     const response = await send(`${getApiUrl()}/pricing`, { method: 'GET' });
     if (!response.ok) return null;

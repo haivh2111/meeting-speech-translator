@@ -43,6 +43,7 @@ vi.mock('../../lib/auth/hooks', () => ({
 let quota: any = null;
 let kizunaEnabled = true;
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isKizunaAIEnabled: () => kizunaEnabled,
   // Reached through the run state this button now reads for the payer; the
   // button itself never calls it.

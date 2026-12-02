@@ -58,6 +58,7 @@ vi.mock('../../lib/analytics', () => ({
 }));
 
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isElectron: () => false,
   getBackendUrl: () => 'https://sokuji.kizuna.ai',
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',

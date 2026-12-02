@@ -639,9 +639,24 @@ app.whenReady().then(async () => {
 
   registerOutputFormFactor({ ipcMain, powerMonitor, app, getWindows: () => BrowserWindow.getAllWindows() });
 
-  // Initialize Better Auth adapter
+  // Initialize Better Auth adapter — only with a configured backend. An empty or malformed VITE_BACKEND_URL is the
+  // BYOK build: no cookie interception, no network diagnostics on a backend, and nothing sent to Sokuji's servers.
+  // The renderer's invoke channels still get handlers, answering as a device that was never signed in.
+  const backendUrl = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+  let backendConfigured = false;
   try {
-    const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8787';
+    const { protocol } = new URL(backendUrl);
+    backendConfigured = protocol === 'http:' || protocol === 'https:';
+  } catch {
+    backendConfigured = false;
+  }
+  if (!backendConfigured) {
+    console.log('[Sokuji] [Main] No backend configured (VITE_BACKEND_URL is empty): cloud auth disabled, BYOK mode');
+    ipcMain.handle('get-cookies', async () => ({}));
+    ipcMain.handle('set-cookie', async () => true);
+    ipcMain.handle('clear-cookies', async () => true);
+    ipcMain.handle('session-network:set-enabled', async () => false);
+  } else try {
     const origin = isDev ? 'http://localhost:5173' : PACKAGED_ORIGIN;
 
     console.log(`[Sokuji] [Main] Initializing Better Auth adapter with backend: ${backendUrl}, origin: ${origin}`);

@@ -121,8 +121,26 @@ export function hasChromeRuntime(): boolean {
  * For API calls that need /api prefix, use getApiUrl() instead.
  */
 export function getBackendUrl(): string {
-  // Use environment variable if available, otherwise use production URL
-  return import.meta.env.VITE_BACKEND_URL || 'https://sokuji.kizuna.ai';
+  // No built-in fallback: an empty VITE_BACKEND_URL means there is no backend,
+  // and nothing may reach Sokuji's servers. Trailing slashes are dropped so a
+  // path joins cleanly.
+  return (import.meta.env.VITE_BACKEND_URL ?? '').trim().replace(/\/+$/, '');
+}
+
+/**
+ * Whether a backend is configured: VITE_BACKEND_URL is set and parses as an
+ * absolute http(s) URL. Every backend request checks this first, so an empty
+ * or malformed value never throws `Invalid URL` and never sends a request.
+ */
+export function isBackendConfigured(): boolean {
+  const url = getBackendUrl();
+  if (!url) return false;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -132,6 +150,12 @@ export function getBackendUrl(): string {
  * Use this for direct API calls (e.g., OpenAI proxy, OTT verify).
  */
 export function getApiUrl(): string {
+  return isBackendConfigured() ? `${getBackendUrl()}/api` : '';
+}
+
+/** The API root for a request about to be sent; throws a readable error, never `Invalid URL`, when there is no backend. */
+export function requireApiUrl(): string {
+  if (!isBackendConfigured()) throw new Error('No backend is configured (VITE_BACKEND_URL is empty).');
   return `${getBackendUrl()}/api`;
 }
 
@@ -165,18 +189,26 @@ export function isProductionMode(): boolean {
  * Check if Kizuna AI features should be enabled
  * @returns true if Kizuna AI features should be shown
  *
- * In development mode: always returns true
- * In production mode: returns false (unless explicitly enabled via VITE_ENABLE_KIZUNA_AI env var)
+ * BYOK by default, in every build (development included): cloud sign-in, the
+ * account and billing UI and the managed providers are offered only when
+ * VITE_ENABLE_KIZUNA_AI is 'true' AND a backend is configured.
  */
 export function isKizunaAIEnabled(): boolean {
-  // In development mode, always show Kizuna AI features
-  if (isDevelopmentMode()) {
-    return true;
-  }
+  return import.meta.env.VITE_ENABLE_KIZUNA_AI === 'true' && isBackendConfigured();
+}
 
-  // In production, check for explicit environment variable
-  // Default to false if not set
-  return import.meta.env.VITE_ENABLE_KIZUNA_AI === 'true';
+/**
+ * Whether only the BYOK providers are offered (`BYOK_PROVIDER_IDS` in `src/providers/registry.ts`): OpenAI's and
+ * Gemini's realtime services with the user's own key. On unless VITE_ENABLE_ALL_PROVIDERS is 'true', which offers
+ * every provider the build compiles, as upstream does.
+ */
+export function isByokOnly(): boolean {
+  return import.meta.env.VITE_ENABLE_ALL_PROVIDERS !== 'true';
+}
+
+/** Whether cloud authentication (Better Auth sign-in, the account and billing UI) runs at all. */
+export function isCloudAuthEnabled(): boolean {
+  return isKizunaAIEnabled();
 }
 
 /**

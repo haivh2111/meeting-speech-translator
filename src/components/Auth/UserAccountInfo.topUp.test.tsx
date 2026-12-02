@@ -29,6 +29,7 @@ vi.mock('../../lib/analytics', () => ({ useAnalytics: () => ({ trackEvent, reset
 vi.mock('../../stores/settingsStore', () => ({ useSetAuthOverlay: () => vi.fn() }));
 let electron = false;
 vi.mock('../../utils/environment', () => ({
+  isBackendConfigured: () => true,
   isElectron: () => electron,
   getBackendUrl: () => 'https://sokuji.kizuna.ai',
   getApiUrl: () => 'https://sokuji.kizuna.ai/api',

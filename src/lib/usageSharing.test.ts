@@ -82,15 +82,18 @@ describe('following the saved setting (extension popup)', () => {
     expect(c.optIn).toHaveBeenCalledTimes(1);
   });
 
-  it('treats nothing saved as sharing, and ignores other keys and other storage areas', () => {
-    const c = client(true);
+  // BYOK build: opted out by default, so nothing saved reads as not sharing.
+  it('treats nothing saved as not sharing, and ignores other keys and other storage areas', () => {
+    const c = client(false);
     attachUsageSharingClient(c);
+    c.optIn.mockClear();
+    c.optOut.mockClear();
     const st = storage({});
     followUsageSharingSetting(st.area, st.onChanged, 'sync', KEY);
-    expect(c.optIn).toHaveBeenCalledTimes(1);
-    st.change('local', { [KEY]: { newValue: false } });
-    st.change('sync', { other: { newValue: false } });
-    expect(c.optOut).not.toHaveBeenCalled();
+    expect(c.optOut).toHaveBeenCalledTimes(1);
+    st.change('local', { [KEY]: { newValue: true } });
+    st.change('sync', { other: { newValue: true } });
+    expect(c.optIn).not.toHaveBeenCalled();
   });
 
   it('leaves the client as it is when the saved choice cannot be read', () => {

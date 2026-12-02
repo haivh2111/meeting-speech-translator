@@ -30,7 +30,7 @@ import {formatUsd, formatUsdFloor} from '../../utils/formatters';
 import {useTranslation} from 'react-i18next';
 import {useAnalytics} from '../../lib/analytics';
 import {reportError} from '../../lib/diagnostics/report';
-import {getApiUrl} from '../../utils/environment';
+import {getApiUrl, isBackendConfigured} from '../../utils/environment';
 import {BILLING_PATH, openSitePage} from '../../lib/auth/openSitePage';
 import {useSetAuthOverlay} from '../../stores/settingsStore';
 import './UserAccountInfo.scss';
@@ -143,6 +143,7 @@ export function UserAccountInfo({
   const loadSides = useCallback(async (force: boolean) => {
     const mine = ++requestSeq.current;
     // No token means no request; a signed-out or not-yet-loaded session must not fire one.
+    if (!isBackendConfigured()) return;
     const token = await getTokenRef.current?.();
     if (!token) return;
     const next = await fetchUsageSides({

@@ -6,7 +6,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth, useUser } from '../lib/auth/hooks';
 import { useRunPhase } from '../app/useRun';
-import { getApiUrl } from '../utils/environment';
+import { getApiUrl, isBackendConfigured } from '../utils/environment';
 import { mapWalletStatusToQuota } from '../utils/walletQuota';
 import { reportError, reportWarning, describeCause } from '../lib/diagnostics/report';
 import { useAccountStore } from '../stores/accountStore';
@@ -142,7 +142,7 @@ export function UserProfileProvider({ children }: UserProfileProviderProps) {
 
   // Function to fetch quota data from backend
   const fetchQuota = useCallback(async () => {
-    if (!isSignedIn || !betterAuthUser) {
+    if (!isBackendConfigured() || !isSignedIn || !betterAuthUser) {
       setQuota(null);
       return;
     }
@@ -232,7 +232,7 @@ export function UserProfileProvider({ children }: UserProfileProviderProps) {
 
   // Function to refresh only quota data silently (for periodic updates during sessions)
   const fetchQuotaSilently = useCallback(async () => {
-    if (!isSignedIn || !betterAuthUser) return;
+    if (!isBackendConfigured() || !isSignedIn || !betterAuthUser) return;
 
     // Same guard as fetchQuota: polling runs on a timer, so a tick can easily
     // still be in flight when the session ends.
