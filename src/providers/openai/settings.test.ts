@@ -84,7 +84,7 @@ describe("OpenAI Realtime's settings", () => {
     expect(sources.slice(1)).toEqual(REALTIME_LANGUAGES);
     expect(realtimeLanguages.targets(AUTO, REALTIME_DEFAULTS)).toEqual(REALTIME_LANGUAGES);
     expect(realtimeLanguages.targets('en', REALTIME_DEFAULTS).map((o) => o.value)).toContain('en');
-    expect(realtimeLanguages.initial?.(REALTIME_DEFAULTS)).toEqual({ source: 'en', target: 'vi' });
+    expect(realtimeLanguages.initial?.(REALTIME_DEFAULTS)).toEqual({ source: 'vi', target: 'en' });
     // D20: an Auto-detect source never reverses, so Both is refused for it; a named one does.
     expect(reverseSupported({ languages: realtimeLanguages }, REALTIME_DEFAULTS, { source: AUTO, target: 'en' })).toBe(false);
     expect(reverseSupported({ languages: realtimeLanguages }, REALTIME_DEFAULTS, { source: 'ja', target: 'en' })).toBe(true);
@@ -144,7 +144,7 @@ describe('unified language codes', () => {
     const values = REALTIME_LANGUAGES.map((o) => o.value);
     for (const v of values) expect(parseCode(v), v).not.toBeNull();
     expect(values).toEqual(expect.arrayContaining(['zh-CN', 'zh-TW', 'en-US', 'en-GB', 'en-AU', 'es-419', 'pt-BR', 'pt-PT']));
-    expect(realtimeLanguages.initial?.(REALTIME_DEFAULTS)).toEqual({ source: 'en', target: 'vi' });
+    expect(realtimeLanguages.initial?.(REALTIME_DEFAULTS)).toEqual({ source: 'vi', target: 'en' });
     expect(realtimeLanguages.wire?.toWire('zh-TW')).toBe('zh-TW');
   });
 

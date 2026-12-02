@@ -257,7 +257,7 @@
     <div class="panel" id="panel-linux">
       <h3>File cài đặt</h3>
       <div class="files">
-        <div class="file"><code>sokuji_0.53.1_amd64.deb</code><span>Nên dùng: cài như mọi gói Ubuntu, có biểu tượng trong menu ứng dụng.</span></div>
+        <div class="file"><code>sokuji_0.53.1_amd64.deb</code><span>Nên dùng: cài như mọi gói Ubuntu, có biểu tượng trong menu ứng dụng, và tự xử lý sandbox (AppArmor) cùng Wayland.</span></div>
         <div class="file"><code>Sokuji-0.53.1-x86_64.AppImage</code><span>Một file chạy được ngay, không cần cài.</span></div>
       </div>
 
@@ -279,13 +279,24 @@ sudo apt install libfuse2</code></pre>
         </li>
         <li>Cho phép chạy rồi mở:
 <pre><code>chmod +x Sokuji-0.53.1-x86_64.AppImage
-./Sokuji-0.53.1-x86_64.AppImage</code></pre>
+./Sokuji-0.53.1-x86_64.AppImage --ozone-platform=x11</code></pre>
+          <code>--ozone-platform=x11</code> giúp app chạy ổn trên Wayland (mặc định của Ubuntu); gói <code>.deb</code> đã tự thêm tham số này.
         </li>
       </ol>
+      <div class="warn">
+        <strong>AppImage không mở được trên Ubuntu 24.04 trở lên?</strong>
+        Ubuntu 24.04 chặn cơ chế sandbox mà app cần. Gói <code>.deb</code> tự cài quy tắc AppArmor để giải quyết việc này, nên hãy dùng <code>.deb</code>. Nếu bắt buộc dùng AppImage, thêm <code>--no-sandbox</code> vào lệnh chạy (kém an toàn hơn).
+      </div>
 
       <h3>Micro ảo</h3>
       <p>Trên Ubuntu, Sokuji tự tạo micro và loa ảo (<strong>Sokuji_Virtual_Mic</strong>, <strong>Sokuji_Virtual_Speaker</strong>) qua PulseAudio hoặc PipeWire, không cần cài driver. Việc này cần công cụ <code>pactl</code>:</p>
 <pre><code>sudo apt install pulseaudio-utils</code></pre>
+      <p>Gói <code>.deb</code> tự cài kèm <code>pulseaudio-utils</code>; với AppImage bạn cần tự cài.</p>
+      <h3>Lưu ý riêng cho Ubuntu</h3>
+      <ul>
+        <li><strong>Đeo tai nghe là bắt buộc.</strong> Trên Linux, trình duyệt không lọc được âm thanh đang phát trên máy ra khỏi micro, nên nếu dùng loa ngoài, bản dịch sẽ bị thu lại.</li>
+        <li><strong>Nguồn của <span class="ui">Bản dịch tôi nghe</span>:</strong> chọn riêng một ứng dụng (ví dụ trình duyệt đang họp) cần PipeWire, có sẵn từ Ubuntu 22.10. Trên Ubuntu 22.04 (dùng PulseAudio), hãy chọn <strong>Toàn bộ âm thanh hệ thống</strong>.</li>
+      </ul>
       <div class="warn">
         <strong>Nếu thấy cảnh báo "Sokuji không thể thiết lập micro/loa ảo…"</strong>
         Kiểm tra dịch vụ âm thanh đang chạy (<code>pactl info</code> phải in ra thông tin máy chủ), cài <code>pulseaudio-utils</code> nếu thiếu, rồi bấm <span class="ui">Thử lại</span> trên cảnh báo.
@@ -300,8 +311,8 @@ sudo apt install libfuse2</code></pre>
   <ol class="steps">
     <li><strong>Đổi giao diện sang tiếng Việt</strong> (nếu đang là tiếng Anh): <span class="ui">Settings</span> → <span class="ui">General</span> → chọn <strong>Tiếng Việt</strong>.</li>
     <li><strong>Nhập API key</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Tài khoản và khóa</span> → ở dòng <strong>OpenAI</strong> hoặc <strong>Google Gemini</strong>, bấm <span class="ui">Thêm khóa</span> và dán key vào. App kiểm tra key ngay; key chỉ lưu trên máy bạn.</li>
-    <li><strong>Chọn dịch vụ và ngôn ngữ</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Ngôn ngữ và cách phối hợp</span>. Chọn dịch vụ (xem <a href="#dich-vu">mục 5</a>). Cặp ngôn ngữ mặc định là <strong>Tiếng Anh → Tiếng Việt</strong>; đổi chiều nếu bạn nói tiếng Việt và muốn dịch sang tiếng Anh.</li>
-    <li><strong>Chọn micro và loa</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Âm thanh</span>, phần <span class="ui">Giọng nói</span>.</li>
+    <li><strong>Chọn dịch vụ và ngôn ngữ</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Ngôn ngữ và cách phối hợp</span>. Chọn dịch vụ (xem <a href="#dich-vu">mục 5</a>). Cặp ngôn ngữ đọc là <strong>"Tôi nói [ngôn ngữ của bạn] → họ nghe [ngôn ngữ của đối phương]"</strong>; mặc định là <strong>Tôi nói Tiếng Việt → họ nghe Tiếng Anh</strong>. Chiều ngược lại (họ nói tiếng Anh, bạn nghe tiếng Việt) được app tự suy ra. Nếu bạn nói tiếng Anh, bấm <span class="ui">Đổi ngôn ngữ</span>.</li>
+    <li><strong>Chọn micro và loa</strong>: <span class="ui">Cài đặt</span> → <span class="ui">Âm thanh</span>. Ở phần <span class="ui">Giọng nói</span>, bật <span class="ui">Bản dịch bên kia nghe</span> để đối phương nghe bản dịch của bạn, và bật <span class="ui">Bản dịch tôi nghe</span> để bạn nghe bản dịch của họ (mặc định công tắc này tắt, khi đó bạn chỉ thấy phụ đề).</li>
     <li><strong>Bắt đầu</strong>: quay lại màn hình chính, bấm <span class="ui">Bắt đầu</span> rồi nói. Câu gốc và bản dịch hiện dưới dạng bong bóng chat; nếu bật giọng nói, bản dịch được đọc thành tiếng.</li>
   </ol>
   <div class="note">
@@ -382,7 +393,11 @@ sudo apt install libfuse2</code></pre>
       </tr>
       <tr>
         <td>"Phiên không khởi động được: The system audio capture did not start (Capture helper unavailable)"</td>
-        <td>Nguồn của <span class="ui">Bản dịch tôi nghe</span> đang là một ứng dụng cụ thể, nhưng thiếu công cụ thu âm.<br><strong>macOS</strong>: cài lại bằng file <code>.pkg</code> mới nhất.<br><strong>Windows</strong>: chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>.</td>
+        <td>Nguồn của <span class="ui">Bản dịch tôi nghe</span> đang là một ứng dụng cụ thể, nhưng thiếu công cụ thu âm.<br><strong>macOS</strong>: cài lại bằng file <code>.pkg</code> mới nhất.<br><strong>Windows</strong>, và <strong>Ubuntu 22.04</strong>: chọn nguồn <strong>Toàn bộ âm thanh hệ thống</strong>.</td>
+      </tr>
+      <tr>
+        <td>Đã có phiên và phụ đề, nhưng đối phương vẫn nghe tiếng Việt, còn bạn vẫn nghe tiếng Anh</td>
+        <td>Chiều ngôn ngữ đang ngược: trong <span class="ui">Ngôn ngữ và cách phối hợp</span>, phải là <strong>Tôi nói Tiếng Việt → họ nghe Tiếng Anh</strong> (bấm <span class="ui">Đổi ngôn ngữ</span> nếu đang ngược). Để nghe bản dịch tiếng Việt bằng giọng nói, bật <span class="ui">Bản dịch tôi nghe</span>. Tiếng gốc của cuộc họp vẫn phát song song: hạ âm lượng tab họp để nghe rõ bản dịch.</td>
       </tr>
       <tr>
         <td>Key bị báo không hợp lệ</td>

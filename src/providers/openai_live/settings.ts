@@ -173,7 +173,7 @@ const AUTO_SOURCE: LanguageOption = { value: AUTO };
 export const liveLanguages: Provider<LiveSettings, never, never>['languages'] = {
   sources: () => [AUTO_SOURCE, ...LIVE_LANGUAGES],
   targets: () => LIVE_LANGUAGES,
-  initial: () => ({ source: 'en', target: 'vi' }),
+  initial: () => ({ source: 'vi', target: 'en' }),
   // The pair never reaches the wire: the instructions name it, and the transcription hint takes its base language.
   wire: identityWire(),
 };

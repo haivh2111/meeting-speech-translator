@@ -65,7 +65,7 @@ describe("OpenAI Live's languages (D20)", () => {
     expect(liveLanguages.sources(LIVE_DEFAULTS)[0].value).toBe(AUTO);
     expect(liveLanguages.sources(LIVE_DEFAULTS).slice(1)).toEqual(LIVE_LANGUAGES);
     expect(liveLanguages.targets('ja', LIVE_DEFAULTS)).toEqual(LIVE_LANGUAGES);
-    expect(liveLanguages.initial?.(LIVE_DEFAULTS)).toEqual({ source: 'en', target: 'vi' });
+    expect(liveLanguages.initial?.(LIVE_DEFAULTS)).toEqual({ source: 'vi', target: 'en' });
   });
 
   it('refuses Both for an Auto-detect source, as D20 does for every provider — no provider rule is left to write', () => {
@@ -100,7 +100,7 @@ describe('unified language codes', () => {
     const values = LIVE_LANGUAGES.map((o) => o.value);
     for (const v of values) expect(parseCode(v), v).not.toBeNull();
     expect(values).toEqual(expect.arrayContaining(['zh-CN', 'zh-TW', 'en-US', 'en-GB', 'en-AU', 'es-419', 'pt-BR', 'pt-PT']));
-    expect(liveLanguages.initial?.(LIVE_DEFAULTS)).toEqual({ source: 'en', target: 'vi' });
+    expect(liveLanguages.initial?.(LIVE_DEFAULTS)).toEqual({ source: 'vi', target: 'en' });
     expect(liveLanguages.wire?.toWire('zh-TW')).toBe('zh-TW');
   });
 
