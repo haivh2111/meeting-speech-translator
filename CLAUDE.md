@@ -27,7 +27,7 @@ fork; where the upstream text below says otherwise, this section wins.
     handlers.
   - PostHog is compiled off: `isAnalyticsEnabled()` returns false, the key and host are empty, `usePostHog` returns
     null, and `shareUsageData` defaults to false.
-- **Providers.** `isByokOnly()` holds unless `VITE_ENABLE_ALL_PROVIDERS=true`. In that mode
+- **Providers.** `isByokOnly()` holds unless `VITE_ENABLE_ALL_PROVIDERS=true`. While it holds,
   `presentProviders` (`src/providers/registry.ts`) offers only `BYOK_PROVIDER_IDS`: `gemini`, `openai`,
   `openai_translate` and `openai_live`. OpenAI Live is not offered on the web.
 - **Language pair.** The default is `vi → en`, read as "I speak [source] → they hear [target]". The participant leg
